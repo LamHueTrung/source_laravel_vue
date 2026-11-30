@@ -1,0 +1,59 @@
+.lineElementClassNew {
+    height: 62px;
+    width: 100%;
+    background-color: #0774EE33;
+    padding: 5px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    color: #0348CA;
+    border-top-left-radius: 5px;
+    border-top-right-radius: 5px;
+    font-weight: bold;
+    margin-top: 24px;
+}
+
+.tongquan-css {
+    margin-bottom: 24px;
+    padding: 16px 16px 0px 16px;
+    box-sizing: border-box;
+}
+
+@media (min-width: 1600px) {
+    .tongquan-css {
+        margin-bottom: 24px;
+        padding: 16px 16px 0px 16px;
+    }
+}
+
+/* ================= DESKTOP NHỎ ================= */
+@media (max-width: 1366px) {
+    .tongquan-css {
+        margin-bottom: 20px;
+        padding: 14px 14px 0px 14px;
+    }
+}
+
+/* ================= LAPTOP NHỎ ================= */
+@media (max-width: 1280px) {
+    .tongquan-css {
+        margin-bottom: 16px;
+        padding: 12px 12px 0px 12px;
+    }
+}
+
+/* ================= TABLET ================= */
+@media (max-width: 1024px) {
+    .tongquan-css {
+        margin-bottom: 16px;
+        padding: 10px 10px 0px 10px;
+    }
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 768px) {
+    .tongquan-css {
+        margin-bottom: 12px;
+        padding: 8px 8px 0px 8px;
+    }
+}

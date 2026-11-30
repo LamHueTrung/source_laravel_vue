@@ -1,0 +1,874 @@
+/* ==========================================================================
+   BASE DESIGN SYSTEM - UTM Avo + Soft Neumorphism Royal Blue
+   ========================================================================== */
+
+@font-face {
+    font-family: 'UTM Avo';
+    src: url('/fonts/UTM-Avo.ttf') format('truetype');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'UTM Avo';
+    src: url('/fonts/UTM-AvoItalic.ttf') format('truetype');
+    font-weight: 400;
+    font-style: italic;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'UTM Avo';
+    src: url('/fonts/UTM-AvoBold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'UTM Avo';
+    src: url('/fonts/UTM-AvoBold_Italic.ttf') format('truetype');
+    font-weight: 700;
+    font-style: italic;
+    font-display: swap;
+}
+
+:root {
+    /* Typography */
+    --font-family-base: 'UTM Avo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --fs-xs: 12px;
+    --fs-sm: 13px;
+    --fs-base: 14px;
+    --fs-md: 15px;
+    --fs-lg: 18px;
+    --fs-xl: 22px;
+    --fs-2xl: 28px;
+    --lh-base: 1.5;
+
+    /* Royal Blue Soft Neumorphism Palette */
+    --color-primary: #1d5fe8;
+    --color-primary-dark: #1e3a8a;
+    --color-primary-light: #e7f0ff;
+    --color-gradient-primary: linear-gradient(135deg, #22a7ff 0%, #1d5fe8 52%, #3b38d9 100%);
+    --color-secondary: #0ea5e9;
+    --color-success: #16a34a;
+    --color-warning: #d97706;
+    --color-danger: #e11d48;
+    --color-info: #0284c7;
+
+    /* Soft Surfaces & Shadows */
+    --color-bg-page: #edf2fb;
+    --color-bg-surface: rgba(255, 255, 255, 0.86);
+    --color-bg-subtle: rgba(244, 248, 255, 0.9);
+    --color-border: rgba(255, 255, 255, 0.85);
+    --color-border-subtle: #dbe6f7;
+    --color-text-primary: #0b132b;
+    --color-text-secondary: #53647e;
+    --color-text-muted: #8a9bb5;
+
+    /* Spacing, Radius & Soft Neumorphic Shadows */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+    --shadow-neo-card: 10px 10px 26px rgba(166, 186, 222, 0.38), -8px -8px 22px rgba(255, 255, 255, 0.92);
+    --shadow-neo-sm: 5px 5px 14px rgba(166, 186, 222, 0.34), -4px -4px 12px rgba(255, 255, 255, 0.9);
+    --shadow-neo-inset: inset 2px 2px 6px rgba(166, 186, 222, 0.28), inset -2px -2px 6px rgba(255, 255, 255, 0.92);
+    --shadow-primary-glow: 0 12px 26px -6px rgba(29, 95, 232, 0.52);
+}
+
+html,
+body,
+#app,
+.v-application,
+.v-application * {
+    font-family: var(--font-family-base) !important;
+}
+
+body {
+    background: linear-gradient(155deg, #f3f7ff 0%, #e7effd 55%, #edf3ff 100%);
+    color: var(--color-text-primary);
+    font-size: var(--fs-base);
+    line-height: var(--lh-base);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ==========================================================================
+   Soft Neumorphism Reusable Classes (Login + Dashboard + Base Pages)
+   ========================================================================== */
+
+.neo-card {
+    background: var(--color-bg-surface) !important;
+    backdrop-filter: blur(14px);
+    border: 1.5px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-neo-card) !important;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.neo-card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: 12px 14px 30px rgba(145, 170, 214, 0.45), -8px -8px 24px rgba(255, 255, 255, 0.96) !important;
+}
+
+.neo-squircle {
+    background: linear-gradient(145deg, #ffffff 0%, #eaf1fe 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    border-radius: 16px;
+    box-shadow: var(--shadow-neo-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.neo-pill-btn {
+    background: var(--color-gradient-primary) !important;
+    color: #ffffff !important;
+    border-radius: var(--radius-pill) !important;
+    box-shadow: var(--shadow-primary-glow) !important;
+    text-transform: none !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.3px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.neo-pill-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 30px -6px rgba(29, 95, 232, 0.62) !important;
+}
+
+/* Shared Layout & Module Page Patterns (index.vue / createOrUpdate.vue) */
+.base-page {
+    padding: var(--space-md);
+}
+
+.base-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin-bottom: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.base-page-title {
+    font-size: var(--fs-xl);
+    font-weight: 700;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.base-page-subtitle {
+    font-size: var(--fs-sm);
+    color: var(--color-text-secondary);
+    margin: 2px 0 0;
+}
+
+.base-card {
+    background: var(--color-bg-surface);
+    border: 1.5px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-neo-card);
+    padding: var(--space-md);
+}
+
+.base-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+    padding: 0 0 var(--space-md) 0;
+    border-bottom: none;
+    background: transparent;
+}
+
+.base-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border-subtle);
+    margin-top: var(--space-lg);
+}
+
+
+/* ==========================================================================
+   GLOBAL VUETIFY SOFT NEUMORPHISM OVERRIDES (Toàn bộ hệ thống)
+   ========================================================================== */
+
+.v-application,
+.v-main {
+    background-color: var(--color-bg-page, #edf2fb) !important;
+    background-image: var(--app-bg-image, none) !important;
+    background-size: cover !important;
+    background-position: center !important;
+    background-attachment: fixed !important;
+}
+
+/* Sidebar Navigation Drawer */
+.v-navigation-drawer {
+    background: rgba(255, 255, 255, 0.82) !important;
+    backdrop-filter: blur(16px);
+    border-right: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 8px 0 24px rgba(154, 178, 220, 0.25) !important;
+}
+
+.v-navigation-drawer .v-list-item--active {
+    background: var(--color-gradient-primary) !important;
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px -4px rgba(29, 95, 232, 0.45) !important;
+}
+
+.v-navigation-drawer .v-list-item--active .v-icon,
+.v-navigation-drawer .v-list-item--active .v-list-item-title {
+    color: #ffffff !important;
+    font-weight: 700 !important;
+}
+
+/* Top App Bar */
+.v-app-bar {
+    background: rgba(255, 255, 255, 0.78) !important;
+    backdrop-filter: blur(16px);
+    border-bottom: 1.5px solid rgba(255, 255, 255, 0.92) !important;
+    box-shadow: 0 6px 20px rgba(154, 178, 220, 0.2) !important;
+}
+
+/* Cards & Dialogs */
+.v-card {
+    background: var(--color-bg-surface) !important;
+    backdrop-filter: blur(14px);
+    border: 1.5px solid var(--color-border) !important;
+    border-radius: var(--radius-lg) !important;
+    box-shadow: var(--shadow-neo-card) !important;
+}
+
+.v-dialog > .v-overlay__content > .v-card {
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 24px 48px rgba(15, 23, 42, 0.2) !important;
+}
+
+/* Buttons */
+.v-btn {
+    text-transform: none !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.2px;
+}
+
+.v-btn.bg-primary {
+    background: var(--color-gradient-primary) !important;
+    box-shadow: var(--shadow-primary-glow) !important;
+}
+
+/* Inputs & Fields */
+.v-field--variant-outlined {
+    background: rgba(255, 255, 255, 0.85) !important;
+    border-radius: 14px !important;
+    box-shadow: 4px 4px 10px rgba(166, 186, 222, 0.2), -3px -3px 8px rgba(255, 255, 255, 0.9);
+}
+
+.v-field--variant-outlined .v-field__outline__start,
+.v-field--variant-outlined .v-field__outline__notch::before,
+.v-field--variant-outlined .v-field__outline__notch::after,
+.v-field--variant-outlined .v-field__outline__end {
+    border-color: rgba(186, 204, 235, 0.65) !important;
+}
+
+/* Data Tables */
+.v-table {
+    background: transparent !important;
+}
+
+.v-table > .v-table__wrapper {
+    border: 1px solid #e5eefc;
+    border-radius: 12px;
+    background: #ffffff;
+    overflow-x: auto;
+}
+
+.v-table > .v-table__wrapper > table > thead > tr > th {
+    background: color-mix(in srgb, var(--color-primary) 10%, #ffffff) !important;
+    color: var(--color-primary) !important;
+    font-weight: 700 !important;
+    font-size: 12px !important;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    vertical-align: middle !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-primary) 18%, #e2e8f0) !important;
+    height: 44px !important;
+    padding: 0 14px !important;
+}
+
+.v-table > .v-table__wrapper > table > tbody > tr > td {
+    font-size: 13px !important;
+    padding: 8px 14px !important;
+    height: 48px !important;
+    vertical-align: middle !important;
+    border-bottom: 1px solid #f0f4fa !important;
+}
+
+.v-table > .v-table__wrapper > table > tbody > tr:last-child > td {
+    border-bottom: none !important;
+}
+
+.v-table > .v-table__wrapper > table > tbody > tr:hover {
+    background: rgba(231, 240, 255, 0.42) !important;
+}
+
+.v-data-table-footer {
+    border-top: 1px solid #e5eefc !important;
+    padding-top: 10px !important;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+}
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+::-webkit-scrollbar-thumb {
+    background: rgba(148, 173, 214, 0.55);
+    border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(29, 95, 232, 0.65);
+}
+
+
+/* ==========================================================================
+   CONTRAST FIX & COMPACT SCALE (Fix màu chữ surface-variant & thu gọn cỡ chữ)
+   ========================================================================== */
+
+body,
+.v-application {
+    font-size: 13px !important;
+}
+
+.bg-surface-variant,
+.v-sheet.bg-surface-variant,
+.v-sheet[class*="bg-surface-variant"],
+pre {
+    color: var(--color-text-primary) !important;
+}
+
+.bg-surface-variant .text-medium-emphasis,
+.v-sheet.bg-surface-variant .text-medium-emphasis {
+    color: var(--color-text-secondary) !important;
+    opacity: 1 !important;
+}
+
+/* Thu gọn kích thước Input, Label, Button, Table cho mật độ dữ liệu cao */
+.v-field__input {
+    font-size: 13px !important;
+    min-height: 36px !important;
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+.v-label {
+    font-size: 12.5px !important;
+}
+
+.v-btn {
+    font-size: 12.5px !important;
+}
+
+.base-page-title {
+    font-size: 18px !important;
+}
+
+
+/* ==========================================================================
+   FORM & DIALOG LAYOUT POLISH (Thoáng, sắc nét, không dính label)
+   ========================================================================== */
+
+/* Tăng khoảng cách thoáng giữa các ô input trong form */
+.v-form .v-row > .v-col {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+.v-form .v-row--dense > .v-col {
+    padding-top: 7px !important;
+    padding-bottom: 7px !important;
+}
+
+/* Viền input sắc nét, dễ phân biệt trên nền trắng */
+.v-field--variant-outlined {
+    background: #ffffff !important;
+    border-radius: 10px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+}
+
+.v-field--variant-outlined .v-field__outline__start,
+.v-field--variant-outlined .v-field__outline__notch::after,
+.v-field--variant-outlined .v-field__outline__end {
+    border-color: #cbd5e1 !important;
+    opacity: 1 !important;
+}
+
+.v-field--variant-outlined .v-field__outline__notch::before {
+    border-color: #cbd5e1 !important;
+}
+
+.v-field--variant-outlined:hover .v-field__outline__start,
+.v-field--variant-outlined:hover .v-field__outline__notch::before,
+.v-field--variant-outlined:hover .v-field__outline__notch::after,
+.v-field--variant-outlined:hover .v-field__outline__end {
+    border-color: #94a3b8 !important;
+}
+
+.v-field--variant-outlined.v-field--focused .v-field__outline__start,
+.v-field--variant-outlined.v-field--focused .v-field__outline__notch::before,
+.v-field--variant-outlined.v-field--focused .v-field__outline__notch::after,
+.v-field--variant-outlined.v-field--focused .v-field__outline__end {
+    border-color: var(--color-primary) !important;
+}
+
+.v-field-label--floating {
+    color: #334155 !important;
+    font-weight: 600 !important;
+    font-size: 11.5px !important;
+    background: #ffffff !important;
+    padding: 0 5px !important;
+    border-radius: 4px;
+    opacity: 1 !important;
+}
+
+/* Phân tách rõ Header & Footer trong Dialog */
+.v-dialog > .v-overlay__content > .v-card .v-card-title {
+    font-size: 16px !important;
+    font-weight: 700 !important;
+    color: var(--color-text-primary) !important;
+    padding-bottom: 12px !important;
+    margin-bottom: 14px !important;
+    border-bottom: 1px solid #e2ecfc !important;
+}
+
+.v-dialog > .v-overlay__content > .v-card .v-card-actions {
+    padding-top: 12px !important;
+    margin-top: 10px !important;
+    border-top: 1px solid #e2ecfc !important;
+    gap: 8px;
+}
+
+
+/* ==========================================================================
+   GLOBAL FORM 2-COLUMN LAYOUT & LABEL / INPUT / SELECT SYSTEM
+   ========================================================================== */
+
+.app-form-grid {
+    row-gap: 4px;
+}
+
+.app-form-grid > .v-col {
+    padding-top: 6px;
+    padding-bottom: 6px;
+}
+
+.app-field-group {
+    display: grid;
+    grid-template-columns: 145px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+}
+
+.app-field-group:has(textarea) {
+    align-items: start;
+}
+
+.app-field-group:has(textarea) .app-field-label {
+    padding-top: 10px;
+}
+
+.app-field-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--color-text-primary, #0b132b);
+    line-height: 1.35;
+    word-break: break-word;
+}
+
+@media (max-width: 600px) {
+    .app-field-group {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+}
+
+.app-field-label .required-star {
+    color: var(--color-danger, #e11d48);
+    font-weight: 700;
+}
+
+/* Chuẩn hóa đồng bộ Input / Select / Autocomplete / Textarea Vuetify 3 */
+.v-input .v-field--variant-outlined {
+    border-radius: var(--radius-sm, 10px) !important;
+    background-color: #ffffff;
+    transition: box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.v-input .v-field--variant-outlined .v-field__outline__start,
+.v-input .v-field--variant-outlined .v-field__outline__end,
+.v-input .v-field--variant-outlined .v-field__outline__notch::before,
+.v-input .v-field--variant-outlined .v-field__outline__notch::after {
+    border-color: var(--color-border-subtle, #dbe6f7);
+}
+
+.v-input .v-field--variant-outlined.v-field--focused {
+    box-shadow: 0 0 0 3px rgba(29, 95, 232, 0.12);
+}
+
+.v-input .v-field--variant-outlined .v-field__input {
+    font-size: 14px;
+    min-height: 42px;
+}
+
+.v-input .v-field--variant-outlined .v-label.v-field-label {
+    font-size: 13.5px;
+    color: var(--color-text-secondary, #53647e);
+}
+
+
+/* ==========================================================================
+   GLOBAL FIX: VERTICAL CENTER FOR INPUT/SELECT & VIETNAMESE LINE-HEIGHT
+   ========================================================================== */
+
+/* 1. Căn giữa dọc text & placeholder cho mọi Input / Select / Autocomplete (trừ Textarea) */
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-field__field {
+    align-items: center;
+}
+
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-field__input {
+    display: flex;
+    align-items: center;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: 40px;
+    line-height: 1.5 !important;
+}
+
+.v-input:not(.v-textarea) .v-field--variant-outlined input,
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-select__selection-text,
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-autocomplete__selection-text {
+    line-height: 1.5 !important;
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+.v-select .v-field__input > input,
+.v-autocomplete .v-field__input > input {
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    margin: 0 !important;
+}
+
+.v-select .v-select__selection,
+.v-autocomplete .v-autocomplete__selection {
+    align-items: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+
+/* Thu gọn font-size & chiều cao option trong dropdown Select / Autocomplete */
+.v-overlay__content .v-list-item {
+    min-height: 36px !important;
+    padding-top: 4px !important;
+    padding-bottom: 4px !important;
+}
+
+.v-overlay__content .v-list-item-title {
+    font-size: 13px !important;
+}
+
+.v-input:not(.v-textarea) .v-field--variant-outlined input::placeholder {
+    line-height: 1.5 !important;
+    opacity: 0.72;
+}
+
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-field__prepend-inner,
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-field__append-inner,
+.v-input:not(.v-textarea) .v-field--variant-outlined .v-field__clearable {
+    align-items: center;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.v-textarea .v-field--variant-outlined .v-field__input {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+    line-height: 1.55 !important;
+}
+
+/* 2. Đảm bảo đủ line-height cho dấu tiếng Việt (UTM Avo) không bị cắt chữ */
+.v-toolbar-title,
+.v-toolbar-title__placeholder,
+.v-list-item-title,
+.v-tab,
+.v-chip__content,
+.v-btn__content,
+.base-page-title,
+.base-page-subtitle {
+    line-height: 1.55 !important;
+    font-weight: 400;
+}
+.base-page-title {
+  font-weight: 600;
+}
+.v-toolbar-title__placeholder,
+.v-list-item-title {
+    padding-top: 2px;
+    padding-bottom: 2px;
+}
+
+
+/* ==========================================================================
+   GLOBAL TABLE ACTION ICON BUTTONS (EDIT / DELETE / VIEW / ETC.)
+   ========================================================================== */
+
+.v-table td .v-btn--icon,
+.v-data-table td .v-btn--icon {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    border: none !important;
+    margin-inline: 2px;
+    transition: all 0.16s ease;
+}
+
+.v-table td:last-child,
+.v-data-table td:last-child {
+    white-space: nowrap !important;
+}
+
+.v-table td .v-btn--icon.text-primary,
+.v-data-table td .v-btn--icon.text-primary {
+    background-color: color-mix(in srgb, var(--color-primary) 12%, #ffffff) !important;
+}
+
+.v-table td .v-btn--icon.text-primary:hover,
+.v-data-table td .v-btn--icon.text-primary:hover {
+    background-color: var(--color-primary) !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px color-mix(in srgb, var(--color-primary) 35%, transparent);
+}
+
+.v-table td .v-btn--icon.text-error,
+.v-data-table td .v-btn--icon.text-error {
+    background-color: #fff1f2 !important;
+}
+
+.v-table td .v-btn--icon.text-error:hover,
+.v-data-table td .v-btn--icon.text-error:hover {
+    background-color: #e11d48 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(225, 29, 72, 0.28);
+}
+
+.v-table td .v-btn--icon.text-warning,
+.v-data-table td .v-btn--icon.text-warning {
+    background-color: #fffbeb !important;
+}
+
+.v-table td .v-btn--icon.text-warning:hover,
+.v-data-table td .v-btn--icon.text-warning:hover {
+    background-color: #d97706 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.v-table td .v-btn--icon.text-success,
+.v-data-table td .v-btn--icon.text-success {
+    background-color: #f0fdf4 !important;
+}
+
+.v-table td .v-btn--icon.text-success:hover,
+.v-data-table td .v-btn--icon.text-success:hover {
+    background-color: #16a34a !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+.v-table td .v-btn--icon.text-secondary,
+.v-data-table td .v-btn--icon.text-secondary {
+    background-color: #f1f5f9 !important;
+}
+
+.v-table td .v-btn--icon.text-secondary:hover,
+.v-data-table td .v-btn--icon.text-secondary:hover {
+    background-color: #475569 !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+
+/* ==========================================================================
+   GLOBAL RESPONSIVE SYSTEM (PC / LAPTOP / TABLET / MOBILE APP)
+   Breakpoints:
+   - PC:     >= 1440px
+   - Laptop: 1024px - 1439px
+   - Tablet: 768px  - 1023px
+   - Mobile: <= 767px (tối ưu chuẩn Mobile App & WebView)
+   ========================================================================== */
+
+/* 1. Laptop (1024px - 1439px) */
+@media (max-width: 1439px) and (min-width: 1024px) {
+    .app-field-group {
+        grid-template-columns: 128px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .v-main > .v-container {
+        padding: 16px !important;
+    }
+}
+
+/* 2. Tablet (768px - 1023px) */
+@media (max-width: 1023px) {
+    .v-application,
+    .v-main {
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+    }
+
+    .v-main > .v-container {
+        padding: 14px !important;
+        min-height: calc(100dvh - 58px);
+    }
+
+    .app-field-group {
+        grid-template-columns: 120px minmax(0, 1fr);
+        gap: 10px;
+    }
+
+    .v-table > .v-table__wrapper {
+        -webkit-overflow-scrolling: touch;
+    }
+}
+
+/* 3. Mobile & Mobile App (<= 767px) */
+@media (max-width: 767px) {
+    .v-main > .v-container {
+        padding: 12px 12px calc(76px + env(safe-area-inset-bottom, 0px)) 12px !important;
+    }
+
+    .base-page-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+
+    .base-page-title {
+        font-size: 16.5px !important;
+    }
+
+    .base-page-subtitle {
+        font-size: 12px !important;
+    }
+
+    .base-card,
+    .v-card.pa-6,
+    .v-card.pa-5 {
+        padding: 14px !important;
+    }
+
+    /* Thanh lọc / tìm kiếm full width trên mobile */
+    .base-filter-bar > *,
+    .v-card .d-flex.flex-wrap.ga-3 > .v-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+
+    /* Form chuyển về 1 cột dọc (label trên, input dưới) cho dễ nhập trên cảm ứng */
+    .app-field-group {
+        grid-template-columns: 1fr !important;
+        gap: 5px !important;
+    }
+
+    .app-field-group:has(textarea) .app-field-label {
+        padding-top: 0;
+    }
+
+    .base-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .base-form-actions .v-btn {
+        width: 100%;
+    }
+
+    /* Bảng cuộn ngang mượt + tăng vùng chạm nút thao tác */
+    .v-table > .v-table__wrapper > table > thead > tr > th,
+    .v-table > .v-table__wrapper > table > tbody > tr > td {
+        padding: 8px 10px !important;
+        font-size: 12.5px !important;
+    }
+
+    .v-table td .v-btn--icon,
+    .v-data-table td .v-btn--icon {
+        width: 36px !important;
+        height: 36px !important;
+    }
+
+    /* Dialog & Swal không tràn màn hình mobile */
+    .v-dialog > .v-overlay__content {
+        width: calc(100vw - 24px) !important;
+        max-width: calc(100vw - 24px) !important;
+        margin: 12px !important;
+    }
+
+    .swal2-popup {
+        width: calc(100vw - 32px) !important;
+        max-width: 380px !important;
+        padding: 20px 16px !important;
+    }
+
+    /* Tabs cuộn ngang gọn trên mobile */
+    .v-tabs .v-tab {
+        min-width: auto !important;
+        padding-inline: 12px !important;
+        font-size: 12.5px !important;
+    }
+}
+
+/* ==========================================================================
+   GLOBAL FONT UTM AVO CHO DIALOG / OVERLAY / MENU / TOOLTIP
+   ========================================================================== */
+.v-overlay-container,
+.v-overlay-container .v-dialog,
+.v-overlay-container .v-card,
+.v-overlay-container .v-card-title,
+.v-overlay-container .v-card-subtitle,
+.v-overlay-container .v-card-text,
+.v-overlay-container .v-card-actions,
+.v-overlay-container .v-list-item-title,
+.v-overlay-container .v-list-item-subtitle,
+.v-overlay-container .v-btn,
+.v-overlay-container .text-h5,
+.v-overlay-container .text-h6,
+.v-overlay-container .text-subtitle-1,
+.v-overlay-container .text-subtitle-2,
+.v-overlay-container .text-body-1,
+.v-overlay-container .text-body-2,
+.v-overlay-container .text-caption,
+.v-overlay-container input,
+.v-overlay-container textarea,
+.swal2-container {
+    font-family: var(--font-family-base) !important;
+}

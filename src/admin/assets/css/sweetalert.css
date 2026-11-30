@@ -1,0 +1,21 @@
+.swal2-popup {
+    color: #212121 !important;
+}
+
+.swal2-title {
+    color: #212121 !important;
+}
+
+.swal2-html-container {
+    color: #424242 !important;
+}
+
+.swal2-confirm.swal2-styled {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+.swal2-cancel.swal2-styled {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}

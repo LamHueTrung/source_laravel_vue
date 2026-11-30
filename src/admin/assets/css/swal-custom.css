@@ -1,0 +1,281 @@
+/* ==========================================================================
+   SWEETALERT2 CUSTOM STYLES - THUY LOI HCM
+   Follow Figma Design: Modern Alert Modals (Success & Error Pill Buttons)
+   ========================================================================== */
+
+.swal2-container {
+  z-index: 300000 !important;
+  font-family: 'UTM Avo', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif !important;
+}
+
+.swal2-container.swal2-backdrop-show {
+  background: rgba(16, 24, 40, 0.5) !important;
+  backdrop-filter: blur(2px);
+}
+
+/* 1. Modal Popup Container */
+.swal2-popup {
+  border-radius: 20px !important;
+  padding: 32px 24px 28px 24px !important;
+  width: 90% !important;
+  max-width: 420px !important;
+  background: #ffffff !important;
+  box-shadow: 0 16px 40px rgba(16, 24, 40, 0.14), 0 4px 16px rgba(16, 24, 40, 0.08) !important;
+  border: 1px solid rgba(228, 231, 236, 0.8) !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
+
+/* 2. Container Nội dung */
+.swal2-html-container {
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+
+/* 3. Custom Icon - Vòng tròn nhiều lớp gợn sóng (Concentric Ripples) */
+.custom-swal-icon {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 16px auto;
+  position: relative;
+}
+
+.custom-swal-icon .icon-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+
+.custom-swal-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* -- 3.1 SUCCESS (Xanh lá) -- */
+.icon-success {
+  background: #33a35554;
+  box-shadow: 0 0 0 14px #33A3551A;
+}
+.icon-success .icon-inner {
+  background-color: #33A355;
+}
+.icon-success svg {
+  stroke: #ffffff !important;
+}
+
+/* -- 3.2 ERROR / DANGER (Đỏ) -- */
+.icon-error {
+  background:#f7353c4f;
+  box-shadow: 0 0 0 14px #F7353A1A;
+}
+.icon-error .icon-inner {
+  background-color: #F7353A;
+}
+.icon-error svg {
+  stroke: #ffffff !important;
+}
+
+/* -- 3.3 WARNING / QUESTION (Vàng cam) -- */
+.icon-warning,
+.icon-question {
+  background: #f59e0b4f;
+  box-shadow: 0 0 0 14px #F59E0B1A;
+}
+.icon-warning .icon-inner,
+.icon-question .icon-inner {
+  background-color: #F59E0B;
+}
+.icon-warning svg,
+.icon-question svg {
+  stroke: #ffffff !important;
+}
+
+/* -- 3.4 INFO (Xanh dương) -- */
+.icon-info {
+  background: #2563eb4f;
+  box-shadow: 0 0 0 14px #2563EB1A;
+}
+.icon-info .icon-inner {
+  background-color: #2563EB;
+}
+.icon-info svg {
+  stroke: #ffffff !important;
+}
+
+/* 4. Tiêu đề & Mô tả (Màu tiêu đề theo trạng thái như thiết kế) */
+.custom-swal-title {
+  font-family: 'UTM Avo', sans-serif !important;
+  font-size: 19px !important;
+  font-weight: 700 !important;
+  line-height: 28px !important;
+  text-align: center !important;
+  margin: 0 0 8px 0 !important;
+}
+
+.custom-swal-title-success {
+  color: #33A355 !important;
+}
+
+.custom-swal-title-error {
+  color: #F7353A !important;
+}
+
+.custom-swal-title-warning {
+  color: #F59E0B !important;
+}
+
+.custom-swal-title-info {
+  color: #2563EB !important;
+}
+
+.custom-swal-text {
+  font-family: 'UTM Avo', sans-serif !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  line-height: 22px !important;
+  color: #64748B !important;
+  text-align: center !important;
+  margin: 0 0 24px 0 !important;
+  white-space: pre-line;
+}
+
+/* 5. Khung chứa nút bấm (Actions) */
+.swal2-actions {
+  display: flex !important;
+  gap: 12px !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* 6. Base Nút bấm chung - Kiểu dáng Pill hình viên thuốc bo tròn hoàn toàn */
+.swal-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 10px 48px !important;
+  min-width: 180px !important;
+  max-width: 260px !important;
+  border-radius: 9999px !important; /* Bo cong 2 đầu tròn chuẩn Figma */
+  font-family: 'UTM Avo', sans-serif !important;
+  font-size: 15px !important;
+  /* font-weight: 600 !important; */
+  line-height: 20px !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  box-sizing: border-box !important;
+  text-decoration: none !important;
+  outline: none !important;
+}
+
+.swal-btn:focus {
+  outline: none !important;
+}
+
+/* Khi modal có cả nút Confirm và nút Hủy */
+.swal2-actions:has(.swal-cancel-btn) .swal-btn {
+  min-width: 130px !important;
+  padding: 10px 24px !important;
+  flex: 1 1 0 !important;
+}
+
+/* -- 6.1 Nút Xác nhận Thành công (Xanh dương Figma) -- */
+.swal-success-btn {
+  background-color: #2563EB !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+}
+.swal-success-btn:hover {
+  background-color: #1D4ED8 !important;
+  box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35) !important;
+}
+.swal-success-btn:active {
+  background-color: #1E40AF !important;
+}
+
+/* -- 6.2 Nút Thất bại / Quay lại (Đỏ Figma) -- */
+.swal-error-btn {
+  background-color: #F7353A !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(247, 53, 58, 0.25) !important;
+}
+.swal-error-btn:hover {
+  background-color: #E0262B !important;
+  box-shadow: 0 6px 16px rgba(247, 53, 58, 0.35) !important;
+}
+.swal-error-btn:active {
+  background-color: #C71B20 !important;
+}
+
+/* -- 6.3 Nút Cảnh báo / Warning -- */
+.swal-warning-btn {
+  background-color: #F59E0B !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.25) !important;
+}
+.swal-warning-btn:hover {
+  background-color: #D97706 !important;
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.35) !important;
+}
+.swal-warning-btn:active {
+  background-color: #B45309 !important;
+}
+
+/* Hỗ trợ ghi đè khi swal2-confirm mang class warning */
+.swal2-actions .swal2-confirm.swal-warning-btn {
+  background-color: #F59E0B !important;
+  color: #ffffff !important;
+}
+.swal2-actions .swal2-confirm.swal-warning-btn:hover {
+  background-color: #D97706 !important;
+}
+
+/* -- 6.4 Nút Info -- */
+.swal-info-btn {
+  background-color: #2563EB !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+}
+.swal-info-btn:hover {
+  background-color: #1D4ED8 !important;
+}
+
+/* -- 6.5 Nút Hủy (Cancel) -- */
+.swal-cancel-btn {
+  background-color: #F1F5F9 !important;
+  border: 1px solid #CBD5E1 !important;
+  color: #475569 !important;
+}
+.swal-cancel-btn:hover {
+  background-color: #E2E8F0 !important;
+  color: #1E293B !important;
+}
+.swal-cancel-btn:active {
+  background-color: #CBD5E1 !important;
+}
+
+/* 7. Fallback tương thích cho SweetAlert2 Native Icons nếu gọi không qua helper */
+.swal2-icon {
+  margin: 4px auto 16px auto !important;
+  transform: scale(0.85);
+}
+
+.swal2-actions button.swal2-cancel[style*="display: none"],
+.swal2-actions button.swal-cancel-btn[style*="display: none"],
+.swal2-actions button[style*="display: none"] {
+  display: none !important;
+}
+

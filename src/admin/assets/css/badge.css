@@ -1,0 +1,280 @@
+/* =========================================================
+   STATUS BADGE / PILL COMPONENT SYSTEM
+   Dùng chung cho các bảng danh sách & chi tiết
+   Quy chuẩn: Background #[MÀU]1A (10% opacity) + Text #[MÀU]
+   ========================================================= */
+
+/* Base Badge Pill (Bo tròn 20px - Kiểu Figma) */
+.badge-pill,
+.status-pill,
+.custom-badge-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 12px;
+  font-family: 'UTM Avo', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: 20px;
+  white-space: nowrap;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+/* Base Badge Tag (Bo góc nhẹ 6px) */
+.badge-tag,
+.status-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  font-family: 'UTM Avo', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: 6px;
+  white-space: nowrap;
+  text-align: center;
+  transition: all 0.2s ease;
+}
+
+/* Kích thước */
+.badge-sm {
+  padding: 1px 8px !important;
+  font-size: 11px !important;
+}
+
+.badge-lg {
+  padding: 4px 14px !important;
+  font-size: 13px !important;
+}
+
+/* Chấm trạng thái (Status Dot Indicator) */
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-right: 6px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   TRẠNG THÁI (STATUS VARIANTS)
+   ========================================================= */
+
+/* 1. Thành công / Đang hoạt động / Hoạt động / Bình thường / Đạt / Đã duyệt */
+.badge-status--success,
+.badge-status--active,
+.badge-status--normal,
+.badge-status--dat,
+.status-pill-active {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+.badge-status--success .badge-dot,
+.badge-status--active .badge-dot,
+.badge-status--normal .badge-dot,
+.badge-status--dat .badge-dot,
+.status-pill-active .badge-dot {
+  background-color: #0CA039;
+}
+
+/* 2. Nguy hiểm / Ngừng hoạt động / Hư hỏng / Không đạt / Từ chối / Khóa / Quá hạn */
+.badge-status--danger,
+.badge-status--inactive,
+.badge-status--error,
+.badge-status--hu-hong,
+.badge-status--khong-dat,
+.status-pill-inactive {
+  background-color: #6F7A8B1A !important;
+  color: #6F7A8B !important;
+}
+.badge-status--danger .badge-dot,
+.badge-status--inactive .badge-dot,
+.badge-status--error .badge-dot,
+.badge-status--hu-hong .badge-dot,
+.badge-status--khong-dat .badge-dot,
+.status-pill-inactive .badge-dot {
+  background-color: #DC2626;
+}
+
+/* 3. Cảnh báo / Xuống cấp / Chờ duyệt / Chậm tiến độ / Cần bảo dưỡng / Vi phạm */
+.badge-status--warning,
+.badge-status--xuong-cap,
+.badge-status--cho-duyet,
+.badge-status--cham-tien-do,
+.badge-status--vi-pham {
+  background-color: #D977061A !important;
+  color: #D97706 !important;
+}
+.badge-status--warning .badge-dot,
+.badge-status--xuong-cap .badge-dot,
+.badge-status--cho-duyet .badge-dot,
+.badge-status--cham-tien-do .badge-dot,
+.badge-status--vi-pham .badge-dot {
+  background-color: #D97706;
+}
+
+/* 4. Thông tin / Đang thực hiện / Đang bảo dưỡng / Đang xử lý / Khảo sát / Đã nhận xét */
+.badge-status--info,
+.badge-status--dang-xu-ly,
+.badge-status--dang-thuc-hien,
+.badge-status--dang-bao-duong {
+  background-color: #0066D21A !important;
+  color: #0066D2 !important;
+}
+.badge-status--info .badge-dot,
+.badge-status--dang-xu-ly .badge-dot,
+.badge-status--dang-thuc-hien .badge-dot,
+.badge-status--dang-bao-duong .badge-dot {
+  background-color: #0066D2;
+}
+
+/* 5. Mặc định / Chưa xác định / Chưa đánh giá / Chưa nhận xét / Không áp dụng / Nháp */
+.badge-status--muted,
+.badge-status--gray,
+.badge-status--chua-xac-dinh {
+  background-color: #64748B1A !important;
+  color: #64748B !important;
+}
+.badge-status--muted .badge-dot,
+.badge-status--gray .badge-dot,
+.badge-status--chua-xac-dinh .badge-dot {
+  background-color: #64748B;
+}
+
+/* =========================================================
+   CẤP CÔNG TRÌNH (CAP CONG TRINH)
+   ========================================================= */
+
+/* Cấp đặc biệt / Ô nhiễm */
+.badge-cap--dacbiet,
+.badge-cap--special,
+.badge-cap-dacbiet,
+.badge-status--purple {
+  background-color: #7C3AED1A !important;
+  color: #7C3AED !important;
+}
+
+/* Cấp I */
+.badge-cap--1,
+.badge-cap--i,
+.badge-cap-1 {
+  background-color: #1D4ED81A !important;
+  color: #1D4ED8 !important;
+}
+
+/* Cấp II */
+.badge-cap--2,
+.badge-cap--ii,
+.badge-cap-2 {
+  background-color: #0891B21A !important;
+  color: #0891B2 !important;
+}
+
+/* Cấp III */
+.badge-cap--3,
+.badge-cap--iii,
+.badge-cap-3 {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+
+/* Cấp IV */
+.badge-cap--4,
+.badge-cap--iv,
+.badge-cap-4,
+.cap-4 {
+  background-color: #64748B1A !important;
+  color: #64748B !important;
+}
+
+/* =========================================================
+   ALIASES TƯƠNG THÍCH MÃ NGUỒN CŨ
+   ========================================================= */
+.cap-dacbiet {
+  background-color: #7C3AED1A !important;
+  color: #7C3AED !important;
+}
+.cap-1 {
+  background-color: #1D4ED81A !important;
+  color: #1D4ED8 !important;
+}
+.cap-2 {
+  background-color: #0891B21A !important;
+  color: #0891B2 !important;
+}
+.cap-3 {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+.cap-default {
+  background-color: #64748B1A !important;
+  color: #64748B !important;
+}
+
+.tinhtrang-tot {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+.tinhtrang-xuongcap {
+  background-color: #D977061A !important;
+  color: #D97706 !important;
+}
+.tinhtrang-huhong {
+  background-color: #DC26261A !important;
+  color: #DC2626 !important;
+}
+.tinhtrang-default {
+  background-color: #64748B1A !important;
+  color: #64748B !important;
+}
+
+/* =========================================================
+   HTTP METHODS & ACTIONS
+   ========================================================= */
+.badge-method--get,
+.badge-action--insert {
+  background-color: #0066D21A !important;
+  color: #0066D2 !important;
+}
+
+.badge-method--post {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+
+.badge-method--put,
+.badge-action--update {
+  background-color: #D977061A !important;
+  color: #D97706 !important;
+}
+
+.badge-method--delete,
+.badge-action--delete {
+  background-color: #DC26261A !important;
+  color: #DC2626 !important;
+}
+
+/* =========================================================
+   DEVICES & PLATFORMS
+   ========================================================= */
+.badge-device--mobile,
+.badge-device--android {
+  background-color: #0CA0391A !important;
+  color: #0CA039 !important;
+}
+
+.badge-device--ios {
+  background-color: #64748B1A !important;
+  color: #64748B !important;
+}
+
+.badge-device--desktop,
+.badge-device--web {
+  background-color: #0066D21A !important;
+  color: #0066D2 !important;
+}
+

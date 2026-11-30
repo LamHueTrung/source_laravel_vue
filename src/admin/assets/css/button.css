@@ -1,0 +1,327 @@
+/* Nút Thêm mới */
+
+.insert-button-class {
+  background-color: #12B886 !important;
+  font-family: 'UTM Avo';
+  color: white !important;
+  width: 130px !important;
+  height: 40px !important;
+  display: flex !important;
+  font-size: 14px !important;
+  text-transform: inherit !important;
+  /* font-weight: 700 !important; */
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.insert-button-class .v-btn__content::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  background-color: currentColor !important;
+  -webkit-mask-image: url('/images/icons/ic--round-add.svg');
+  mask-image: url('/images/icons/ic--round-add.svg');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Nút Nhập file */
+.import-button-class {
+  background-color: #2563EB !important;
+  font-family: 'UTM Avo';
+  color: white !important;
+  width: 130px !important;
+  height: 40px !important;
+  display: flex !important;
+  font-size: 14px !important;
+  text-transform: inherit !important;
+  /* font-weight: 700 !important; */
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
+.import-button-class .v-btn__content::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  background-color: currentColor !important;
+  -webkit-mask-image: url('/images/icons/fe--import.svg');
+  mask-image: url('/images/icons/fe--import.svg');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Nút Xuất file */
+.export-button-class {
+  background-color: #38BDF8 !important;
+  font-family: 'UTM Avo';
+  color: white !important;
+  text-transform: inherit !important;
+  width: 130px !important;
+  height: 40px !important;
+  font-size: 14px !important;
+  text-transform: inherit !important;
+  /* font-weight: 700 !important; */
+  box-shadow: none !important;
+}
+
+.export-button-class .v-btn__content::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  background-color: currentColor !important;
+  -webkit-mask-image: url('/images/icons/fe--export.svg');
+  mask-image: url('/images/icons/fe--export.svg');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Nút Xuất PDF */
+.export-pdf-button-class {
+  background-color: #0284C7 !important;
+  font-family: 'UTM Avo';
+  color: white !important;
+   text-transform: inherit !important;
+  width: 130px !important;
+  height: 40px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  box-shadow: none !important;
+}
+
+.export-pdf-button-class:hover {
+  background-color: #0369A1 !important;
+}
+
+.export-pdf-button-class .v-btn__content::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 6px;
+  background-color: currentColor !important;
+  -webkit-mask-image: url('/images/icons/fe--export.svg');
+  mask-image: url('/images/icons/fe--export.svg');
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  mask-position: center;
+}
+
+/* Nút Tìm kiếm */
+
+/* Nút Hủy bỏ */
+.cancel-button-class {
+  background-color: #ff5252 !important;
+  color: white !important;
+  width: 130px !important;
+  height: 40px !important;
+  text-transform: inherit !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.cancel-button-class .v-icon {
+  margin-right: 4px;
+}
+
+/* ==========================================================================
+   Action icons in table rows (chuẩn Figma: 32x32px, radius 6px, pastel background)
+   ========================================================================== */
+.action-icon {
+  width: 32px;
+  height: 32px;
+  min-width: 32px !important;
+  border-radius: 6px;
+  margin: 0 0 0 8px !important;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  outline: none;
+  cursor: pointer;
+  text-decoration: none;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.action-icon:first-child {
+  margin-left: 0 !important;
+}
+
+.action-icon .v-icon,
+.action-icon svg {
+  font-size: 18px !important;
+  width: 18px;
+  height: 18px;
+}
+
+/* 1. Chi tiết / Xem */
+.action-icon.action-detail,
+.action-icon.action-view {
+  background: #3B82F61A !important;
+  color: #3B82F6 !important;
+}
+.action-icon.action-detail .v-icon,
+.action-icon.action-detail svg,
+.action-icon.action-view .v-icon,
+.action-icon.action-view svg {
+  color: #3B82F6 !important;
+}
+.action-icon.action-detail:hover,
+.action-icon.action-view:hover {
+  background: rgba(59, 130, 246, 0.25) !important;
+}
+
+/* 2. Sửa / Chỉnh sửa */
+.action-icon.action-edit {
+  background: rgba(247, 169, 12, 0.12) !important;
+  color: #f7a90c !important;
+}
+.action-icon.action-edit .v-icon,
+.action-icon.action-edit svg {
+  color: #f7a90c !important;
+}
+.action-icon.action-edit:hover {
+  background: rgba(247, 169, 12, 0.24) !important;
+}
+
+/* 3. Xóa */
+.action-icon.action-delete {
+  background: rgba(229, 57, 53, 0.1) !important;
+  color: #e53935 !important;
+}
+.action-icon.action-delete .v-icon,
+.action-icon.action-delete svg {
+  color: #e53935 !important;
+}
+.action-icon.action-delete:hover {
+  background: rgba(229, 57, 53, 0.2) !important;
+}
+
+/* 4. Thêm / Thêm cấp con */
+.action-icon.action-add,
+.action-icon.action-child {
+  background: rgba(18, 184, 134, 0.1) !important;
+  color: #12b886 !important;
+}
+.action-icon.action-add .v-icon,
+.action-icon.action-add svg,
+.action-icon.action-child .v-icon,
+.action-icon.action-child svg {
+  color: #12b886 !important;
+}
+.action-icon.action-add:hover,
+.action-icon.action-child:hover {
+  background: rgba(18, 184, 134, 0.2) !important;
+}
+
+/* 5. Đánh giá / Nhận xét / Góp ý */
+.action-icon.action-review,
+.action-icon.action-comment,
+.action-icon.action-feedback {
+  background: rgba(2, 132, 199, 0.1) !important;
+  color: #0284c7 !important;
+}
+.action-icon.action-review .v-icon,
+.action-icon.action-review svg,
+.action-icon.action-comment .v-icon,
+.action-icon.action-comment svg,
+.action-icon.action-feedback .v-icon,
+.action-icon.action-feedback svg {
+  color: #0284c7 !important;
+}
+.action-icon.action-review:hover,
+.action-icon.action-comment:hover,
+.action-icon.action-feedback:hover {
+  background: rgba(2, 132, 199, 0.2) !important;
+}
+
+/* 6. Xuất file / Excel */
+.action-icon.action-export-excel,
+.action-icon.action-export-single,
+.action-icon.action-excel {
+  background: rgba(16, 185, 129, 0.1) !important;
+  color: #10b981 !important;
+}
+.action-icon.action-export-excel .v-icon,
+.action-icon.action-export-excel svg,
+.action-icon.action-export-single .v-icon,
+.action-icon.action-export-single svg,
+.action-icon.action-excel .v-icon,
+.action-icon.action-excel svg {
+  color: #10b981 !important;
+}
+.action-icon.action-export-excel:hover,
+.action-icon.action-export-single:hover,
+.action-icon.action-excel:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+}
+
+/* 7. Duyệt */
+.action-icon.action-approve,
+.action-icon.action-complete {
+  background: rgba(16, 185, 129, 0.1) !important;
+  color: #10b981 !important;
+}
+.action-icon.action-approve .v-icon,
+.action-icon.action-approve svg,
+.action-icon.action-complete .v-icon,
+.action-icon.action-complete svg {
+  color: #10b981 !important;
+}
+.action-icon.action-approve:hover,
+.action-icon.action-complete:hover {
+  background: rgba(16, 185, 129, 0.2) !important;
+}
+
+/* 8. Từ chối duyệt */
+.action-icon.action-reject {
+  background: rgba(239, 68, 68, 0.1) !important;
+  color: #ef4444 !important;
+}
+.action-icon.action-reject .v-icon,
+.action-icon.action-reject svg {
+  color: #ef4444 !important;
+}
+.action-icon.action-reject:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+}
+
+/* 9. Tải xuống / Download */
+.action-icon.action-download {
+  background: rgba(37, 99, 235, 0.1) !important;
+  color: #2563eb !important;
+}
+.action-icon.action-download .v-icon,
+.action-icon.action-download svg {
+  color: #2563eb !important;
+}
+.action-icon.action-download:hover {
+  background: rgba(37, 99, 235, 0.2) !important;
+}
+

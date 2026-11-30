@@ -1,0 +1,194 @@
+import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '@/stores/auth';
+import AdminLayout from '@/layouts/AdminLayout.vue';
+
+const routes = [
+    {
+        path: '/login',
+        name: 'login',
+        component: () => import('@/views/auth/LoginView.vue'),
+        meta: { guestOnly: true },
+    },
+    {
+        path: '/forgot-password',
+        name: 'forgot-password',
+        component: () => import('@/views/auth/ForgotPasswordView.vue'),
+        meta: { guestOnly: true },
+    },
+    {
+        path: '/',
+        component: AdminLayout,
+        meta: { requiresAuth: true },
+        children: [
+            {
+                path: '',
+                name: 'dashboard',
+                redirect: { name: 'users' },
+            },
+            {
+                path: 'profile',
+                name: 'profile',
+                component: () => import('@/views/system/ProfileView.vue'),
+                meta: { title: 'Thông tin cá nhân' },
+            },
+            {
+                path: 'users',
+                name: 'users',
+                component: () => import('@/views/system/UsersView.vue'),
+                meta: { permission: 'users.view', title: 'Quản lý tài khoản' },
+            },
+            {
+                path: 'users/create',
+                name: 'users-create',
+                component: () => import('@/views/system/users/createOrUpdate.vue'),
+                meta: { permission: 'users.create', title: 'Thêm mới tài khoản' },
+            },
+            {
+                path: 'users/:id/edit',
+                name: 'users-edit',
+                component: () => import('@/views/system/users/createOrUpdate.vue'),
+                meta: { permission: 'users.update', title: 'Cập nhật tài khoản' },
+            },
+            {
+                path: 'roles',
+                name: 'roles',
+                component: () => import('@/views/system/RolesView.vue'),
+                meta: { permission: 'roles.view', title: 'Phân quyền động' },
+            },
+            {
+                path: 'roles/create',
+                name: 'roles-create',
+                component: () => import('@/views/system/roles/createOrUpdate.vue'),
+                meta: { permission: 'roles.create', title: 'Thêm mới vai trò' },
+            },
+            {
+                path: 'roles/:id/edit',
+                name: 'roles-edit',
+                component: () => import('@/views/system/roles/createOrUpdate.vue'),
+                meta: { permission: 'roles.update', title: 'Cập nhật vai trò' },
+            },
+            {
+                path: 'system/modules',
+                name: 'system-modules',
+                component: () => import('@/views/system/modules/index.vue'),
+                meta: { permission: 'modules.view', title: 'Quản lý Module' },
+            },
+            {
+                path: 'system/modules/create',
+                name: 'system-modules-create',
+                component: () => import('@/views/system/modules/createOrUpdate.vue'),
+                meta: { permission: 'modules.create', title: 'Thêm mới Module' },
+            },
+            {
+                path: 'system/modules/:id/edit',
+                name: 'system-modules-edit',
+                component: () => import('@/views/system/modules/createOrUpdate.vue'),
+                meta: { permission: 'modules.update', title: 'Cập nhật Module' },
+            },
+            {
+                path: 'system/actions',
+                name: 'system-actions',
+                component: () => import('@/views/system/actions/index.vue'),
+                meta: { permission: 'actions.view', title: 'Quản lý Action' },
+            },
+            {
+                path: 'system/actions/create',
+                name: 'system-actions-create',
+                component: () => import('@/views/system/actions/createOrUpdate.vue'),
+                meta: { permission: 'actions.create', title: 'Thêm mới Action' },
+            },
+            {
+                path: 'system/actions/:id/edit',
+                name: 'system-actions-edit',
+                component: () => import('@/views/system/actions/createOrUpdate.vue'),
+                meta: { permission: 'actions.update', title: 'Cập nhật Action' },
+            },
+            {
+                path: 'system-config',
+                name: 'system-config',
+                component: () => import('@/views/system/SystemConfigView.vue'),
+                meta: { permission: 'system.config|system.view', title: 'Cấu hình hệ thống' },
+            },
+            {
+                path: 'security',
+                name: 'security',
+                component: () => import('@/views/system/SecurityView.vue'),
+                meta: { permission: 'security.view', title: 'An toàn thông tin' },
+            },
+            {
+                path: 'don-vi-hanh-chinh',
+                name: 'don-vi-hanh-chinh',
+                component: () => import('@/views/don-vi-hanh-chinh/index.vue'),
+                meta: { permission: 'don_vi_hanh_chinh.view', title: 'Quản lý đơn vị hành chính' },
+            },
+            {
+                path: 'don-vi-hanh-chinh/create',
+                name: 'don-vi-hanh-chinh-create',
+                component: () => import('@/views/don-vi-hanh-chinh/createOrUpdate.vue'),
+                meta: { permission: 'don_vi_hanh_chinh.create', title: 'Thêm mới đơn vị hành chính' },
+            },
+            {
+                path: 'don-vi-hanh-chinh/edit/:id',
+                name: 'don-vi-hanh-chinh-edit',
+                component: () => import('@/views/don-vi-hanh-chinh/createOrUpdate.vue'),
+                meta: { permission: 'don_vi_hanh_chinh.update', title: 'Cập nhật đơn vị hành chính' },
+            },
+        ],
+    },
+    {
+        path: '/403',
+        name: 'forbidden',
+        component: () => import('@/views/error-page/403.vue'),
+        meta: { title: 'Không có quyền truy cập' },
+    },
+    {
+        path: '/429',
+        name: 'too-many-requests',
+        component: () => import('@/views/error-page/429.vue'),
+        meta: { title: 'Quá nhiều yêu cầu' },
+    },
+    {
+        path: '/500',
+        name: 'server-error',
+        component: () => import('@/views/error-page/500.vue'),
+        meta: { title: 'Lỗi hệ thống' },
+    },
+    {
+        path: '/:pathMatch(.*)*',
+        name: 'not-found',
+        component: () => import('@/views/error-page/404.vue'),
+        meta: { title: 'Không tìm thấy trang' },
+    },
+];
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+});
+
+router.beforeEach(async (to) => {
+    const auth = useAuthStore();
+
+    if (!auth.initialized) {
+        try {
+            await auth.fetchMe();
+        } catch {
+            // Session expired or unauthenticated
+        }
+    }
+
+    if (to.meta.requiresAuth && !auth.isAuthenticated) {
+        return { name: 'login', query: { redirect: to.fullPath } };
+    }
+    if (to.meta.guestOnly && auth.isAuthenticated) {
+        return { path: auth.defaultRoute || '/', replace: true };
+    }
+    if (to.meta.permission && !auth.hasPermission(to.meta.permission)) {
+        if (to.name !== 'forbidden') {
+            return { name: 'forbidden', replace: true };
+        }
+    }
+    return true;
+});
+
+export default router;

@@ -1,0 +1,704 @@
+.white-text-filed .v-input__slot {
+    background: #fff !important;
+    border-radius: 5px !important;
+    /* box-shadow: 0px 1px 3px rgba(0, 0, 0, 0.1) !important; */
+}
+
+.white-text-filed .v-input__slot fieldset {
+    border: none !important;
+}
+
+.white-text-filed:hover .v-input__slot fieldset {
+    border: none !important;
+}
+
+.white-text-filed.v-input--is-focused .v-input__slot fieldset {
+    border: none !important;
+}
+
+.white-text-filed input {
+    font-size: 14px !important;
+    font-weight: 400;
+    color: #000 !important;
+}
+
+.white-text-filed .v-label {
+    font-size: 14px !important;
+    color: #000 !important;
+}
+
+.white-text-filed .v-select__selection {
+    font-size: 14px !important;
+}
+
+.white-text-filed.v-input--is-focused .v-label,
+.white-text-filed.v-input--is-label-active .v-label {
+    color: #666 !important;
+}
+
+.white-text-filed.v-input--is-focused .v-icon {
+    color: #666 !important;
+}
+
+.white-text-filed.v-input--is-label-active .v-label,
+.white-text-filed.v-input--is-focused .v-label {
+    opacity: 0 !important;
+}
+
+.advanced-search-item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+}
+
+.advanced-search-item label {
+    width: 100%;
+    min-width: 0;
+    margin-right: 0;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: #333333;
+    font-weight: 500;
+    text-align: left;
+}
+
+.advanced-search-item .v-input {
+    width: 100%;
+    flex: none;
+}
+
+
+.white-border-field .v-input__slot {
+    background: #fff !important;
+    border-radius: 6px !important;
+    border: 1px solid #d9d9d9 !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease !important;
+}
+
+/* bỏ border mặc định của vuetify */
+.white-border-field .v-input__slot fieldset {
+    border: none !important;
+}
+
+/* hover */
+.white-border-field:hover .v-input__slot {
+    border-color: #bfbfbf !important;
+}
+
+/* focus */
+.white-border-field.v-input--is-focused .v-input__slot {
+    border-color: #0284C7 !important;
+}
+
+/* text */
+.white-border-field input {
+    font-size: 14px !important;
+    color: #000 !important;
+}
+
+.white-border-field input::placeholder {
+    color: #8a8a8a !important;
+    opacity: 1 !important;
+}
+
+.white-border-field input::-webkit-input-placeholder {
+    color: #8a8a8a !important;
+    opacity: 1 !important;
+}
+
+/* label */
+.white-border-field .v-label {
+    font-size: 14px !important;
+    color: #666 !important;
+}
+
+/* select text */
+.white-border-field .v-select__selection {
+    font-size: 14px !important;
+    color: #000 !important;
+}
+
+/* icon */
+.white-border-field .v-icon {
+    color: #999 !important;
+}
+
+.white-border-field .v-input__append-inner,
+.white-border-field .v-input__prepend-inner {
+    align-self: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.white-border-field .v-input__icon {
+    align-self: center !important;
+    height: auto !important;
+}
+
+/* focus icon */
+/* .white-border-field.v-input--is-focused .v-icon {
+    color: #0284C7 !important;
+} */
+
+
+
+.gray-field .v-input__slot {
+    background: #fdfdfd !important;
+    border-radius: 6px !important;
+    border: 1px solid #d9d9d9 !important;
+    box-shadow: none !important;
+}
+
+/* bỏ border mặc định của vuetify */
+.gray-field .v-input__slot fieldset {
+    border: none !important;
+}
+
+/* hover */
+.gray-field:hover .v-input__slot {
+    border-color: #bfbfbf !important;
+}
+
+/* focus */
+.gray-field.v-input--is-focused .v-input__slot {
+    border-color: #969696 !important;
+}
+
+/* text */
+.gray-field input {
+    font-size: 13px !important;
+    color: #000 !important;
+}
+
+/* label */
+.gray-field .v-label {
+    font-size: 13px !important;
+    color: #666 !important;
+}
+
+/* select text */
+.gray-field .v-select__selection {
+    font-size: 13px !important;
+    color: #000 !important;
+}
+
+/* icon */
+.gray-field .v-icon {
+    color: #999 !important;
+}
+
+.gray-field .v-input__append-inner,
+.gray-field .v-input__prepend-inner {
+    align-self: center !important;
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.gray-field .v-input__icon {
+    align-self: center !important;
+    height: auto !important;
+}
+
+/* focus icon */
+.gray-field.v-input--is-focused .v-icon {
+    color: #969696 !important;
+}
+
+.gray-field.v-text-field .v-input__slot,
+.gray-field.v-select .v-input__slot,
+.gray-field.v-autocomplete .v-input__slot {
+    min-height: 40px !important;
+    height: 40px !important;
+}
+
+.gray-field .v-select__slot,
+.gray-field .v-text-field__slot {
+    align-items: center !important;
+}
+
+/* textarea text */
+.gray-field textarea {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #000 !important;
+    line-height: 20px !important;
+}
+
+/* textarea placeholder */
+.gray-field textarea::placeholder {
+    font-size: 13px !important;
+    color: #666 !important;
+}
+
+.gray-field.v-textarea .v-input__slot {
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+}
+
+.gray-field.v-textarea textarea {
+    margin-top: 0 !important;
+}
+
+/* placeholder text-field */
+.gray-field input::placeholder {
+    color: #666 !important;
+    opacity: 1 !important;
+}
+
+/* placeholder textarea */
+.gray-field textarea::placeholder {
+    color: #666 !important;
+    opacity: 1 !important;
+}
+
+.gray-field input,
+.gray-field textarea {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #000 !important;
+}
+
+.gray-field input::placeholder,
+.gray-field textarea::placeholder {
+    font-size: 13px !important;
+    color: #666 !important;
+    opacity: 1 !important;
+}
+
+/* Font và màu label radio */
+.v-radio .v-label {
+    font-size: 13px !important;
+    font-weight: 400 !important;
+    color: #000 !important;
+}
+
+/* Màu radio khi chưa chọn */
+.v-radio .v-input--selection-controls__ripple,
+.v-radio .v-icon {
+    color: #999 !important;
+}
+
+/* Màu radio khi được chọn */
+.v-radio.v-item--active .v-icon {
+    color: #0284C7 !important;
+}
+
+
+/* ================= DESKTOP LỚN ================= */
+@media (min-width: 1600px) {
+    .white-text-filed input,
+    .white-text-filed .v-label,
+    .white-text-filed .v-select__selection,
+    .white-border-field input,
+    .white-border-field .v-label,
+    .white-border-field .v-select__selection {
+        font-size: 14px !important;
+    }
+
+    .gray-field input,
+    .gray-field textarea,
+    .gray-field .v-label,
+    .gray-field .v-select__selection,
+    .gray-field input::placeholder,
+    .gray-field textarea::placeholder,
+    .v-radio .v-label {
+        font-size: 13px !important;
+    }
+
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+
+    .white-border-field .v-input__append-inner,
+    .white-border-field .v-input__prepend-inner,
+    .white-text-filed .v-input__append-inner,
+    .white-text-filed .v-input__prepend-inner,
+    .gray-field .v-input__append-inner,
+    .gray-field .v-input__prepend-inner {
+        align-self: center !important;
+        margin-top: 0 !important;
+        margin-bottom: 0 !important;
+        padding-top: 0 !important;
+        padding-bottom: 0 !important;
+    }
+
+    .advanced-search-item label {
+        width: 130px;
+        min-width: 130px;
+        font-size: 12px;
+    }
+}
+
+/* ================= DESKTOP NHỎ ================= */
+@media (max-width: 1366px) {
+    .white-text-filed input,
+    .white-text-filed .v-label,
+    .white-text-filed .v-select__selection,
+    .white-border-field input,
+    .white-border-field .v-label,
+    .white-border-field .v-select__selection {
+        font-size: 13px !important;
+    }
+
+    .gray-field input,
+    .gray-field textarea,
+    .gray-field .v-label,
+    .gray-field .v-select__selection,
+    .gray-field input::placeholder,
+    .gray-field textarea::placeholder,
+    .v-radio .v-label {
+        font-size: 12px !important;
+    }
+
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 38px !important;
+        height: 38px !important;
+    }
+
+    .advanced-search-item label {
+        width: 120px;
+        min-width: 120px;
+        font-size: 12px;
+    }
+}
+
+/* ================= LAPTOP NHỎ ================= */
+@media (max-width: 1280px) {
+    .white-text-filed input,
+    .white-text-filed .v-label,
+    .white-text-filed .v-select__selection,
+    .white-border-field input,
+    .white-border-field .v-label,
+    .white-border-field .v-select__selection {
+        font-size: 12px !important;
+    }
+
+    .gray-field input,
+    .gray-field textarea,
+    .gray-field .v-label,
+    .gray-field .v-select__selection,
+    .gray-field input::placeholder,
+    .gray-field textarea::placeholder,
+    .v-radio .v-label {
+        font-size: 12px !important;
+    }
+
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 36px !important;
+        height: 36px !important;
+    }
+
+    .advanced-search-item label {
+        width: 110px;
+        min-width: 110px;
+        margin-right: 10px;
+        font-size: 11px;
+    }
+}
+
+/* ================= TABLET ================= */
+@media (max-width: 1024px) {
+    .white-text-filed input,
+    .white-text-filed .v-label,
+    .white-text-filed .v-select__selection,
+    .white-border-field input,
+    .white-border-field .v-label,
+    .white-border-field .v-select__selection {
+        font-size: 12px !important;
+    }
+
+    .gray-field input,
+    .gray-field textarea,
+    .gray-field .v-label,
+    .gray-field .v-select__selection,
+    .gray-field input::placeholder,
+    .gray-field textarea::placeholder,
+    .v-radio .v-label {
+        font-size: 11px !important;
+    }
+
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 34px !important;
+        height: 34px !important;
+    }
+
+    .advanced-search-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+    }
+
+    .advanced-search-item label {
+        width: 100%;
+        min-width: 0;
+        margin-right: 0;
+        font-size: 11px;
+    }
+
+    .advanced-search-item .v-input {
+        width: 100%;
+    }
+}
+
+/* ================= MOBILE ================= */
+@media (max-width: 768px) {
+    .white-text-filed input,
+    .white-text-filed .v-label,
+    .white-text-filed .v-select__selection,
+    .white-border-field input,
+    .white-border-field .v-label,
+    .white-border-field .v-select__selection {
+        font-size: 13px !important;
+    }
+
+    .gray-field input,
+    .gray-field textarea,
+    .gray-field .v-label,
+    .gray-field .v-select__selection,
+    .gray-field input::placeholder,
+    .gray-field textarea::placeholder,
+    .v-radio .v-label {
+        font-size: 11px !important;
+    }
+
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 32px !important;
+        height: 32px !important;
+    }
+
+    .gray-field textarea {
+        line-height: 18px !important;
+    }
+
+    .gray-field.v-textarea .v-input__slot {
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+    }
+
+    .advanced-search-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+    }
+
+    .advanced-search-item label {
+        width: 100%;
+        min-width: 0;
+        margin-right: 0;
+        font-size: 11px;
+    }
+
+    .advanced-search-item .v-input {
+        width: 100%;
+    }
+}
+
+/* ================= RESPONSIVE SIZE: DESKTOP LỚN ================= */
+@media (min-width: 1600px) {
+    .white-text-filed,
+    .white-border-field,
+    .gray-field {
+        min-width: 140px;
+    }
+
+    .white-text-filed .v-input__slot,
+    .white-border-field .v-input__slot {
+        min-height: 40px !important;
+        height: 40px !important;
+        padding: 0 12px !important;
+    }
+
+    .white-text-filed .v-icon,
+    .white-border-field .v-icon,
+    .gray-field .v-icon {
+        font-size: 20px !important;
+    }
+}
+
+/* ================= RESPONSIVE SIZE: DESKTOP NHỎ ================= */
+@media (max-width: 1366px) {
+    .white-text-filed .v-input__slot,
+    .white-border-field .v-input__slot {
+        min-height: 38px !important;
+        height: 38px !important;
+        padding: 0 10px !important;
+    }
+
+    .white-text-filed .v-icon,
+    .white-border-field .v-icon,
+    .gray-field .v-icon {
+        font-size: 18px !important;
+    }
+}
+
+/* ================= RESPONSIVE SIZE: LAPTOP NHỎ ================= */
+@media (max-width: 1280px) {
+    .white-text-filed .v-input__slot,
+    .white-border-field .v-input__slot {
+        min-height: 36px !important;
+        height: 36px !important;
+        padding: 0 8px !important;
+    }
+
+    .white-text-filed .v-icon,
+    .white-border-field .v-icon,
+    .gray-field .v-icon {
+        font-size: 17px !important;
+    }
+}
+
+/* ================= RESPONSIVE SIZE: TABLET ================= */
+@media (max-width: 1024px) {
+    .white-text-filed,
+    .white-border-field,
+    .gray-field {
+        width: 100%;
+        max-width: 100% !important;
+    }
+
+    .white-text-filed .v-input__slot,
+    .white-border-field .v-input__slot {
+        min-height: 34px !important;
+        height: 34px !important;
+        padding: 0 8px !important;
+    }
+
+    .white-text-filed .v-icon,
+    .white-border-field .v-icon,
+    .gray-field .v-icon {
+        font-size: 16px !important;
+    }
+}
+
+/* ================= RESPONSIVE SIZE: MOBILE ================= */
+@media (max-width: 768px) {
+    .white-text-filed,
+    .white-border-field,
+    .gray-field {
+        width: 100%;
+        max-width: 100% !important;
+    }
+
+    .white-text-filed .v-input__slot,
+    .white-border-field .v-input__slot,
+    .gray-field .v-input__slot {
+        min-height: 34px !important;
+        height: 34px !important;
+        padding: 0 6px !important;
+    }
+
+    .white-text-filed .v-icon,
+    .white-border-field .v-icon,
+    .gray-field .v-icon {
+        font-size: 15px !important;
+    }
+
+}
+
+/* Điện thoại: selector phải đủ specificity để ghi đè rule 32px phía trên. */
+@media (max-width: 599px) {
+    .gray-field.v-text-field .v-input__slot,
+    .gray-field.v-select .v-input__slot,
+    .gray-field.v-autocomplete .v-input__slot {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+
+    .white-text-filed.v-text-field .v-input__slot,
+    .white-text-filed.v-select .v-input__slot,
+    .white-text-filed.v-autocomplete .v-input__slot {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+
+    .white-border-field.v-text-field .v-input__slot,
+    .white-border-field .v-text-field .v-input__slot,
+    .date-field.white-border-field .v-input__slot,
+    .white-border-field.v-select .v-input__slot,
+    .white-border-field.v-autocomplete .v-input__slot {
+        min-height: 40px !important;
+        height: 40px !important;
+    }
+}
+
+/* =========================================================
+   BASE CSS: SỬA LỖI LINE-HEIGHT CÁC OPTION CỦA SELECT & AUTOCOMPLETE
+   (Tránh bị chém cụt dấu mũ và chân chữ tiếng Việt như g, p, y, q)
+   ========================================================= */
+
+/* 1. Tiêu đề option trong menu dropdown của select, autocomplete, combobox */
+.v-menu__content .v-select-list .v-list-item__title,
+.v-autocomplete__content .v-list-item__title,
+.v-select__content .v-list-item__title,
+.v-select-list .v-list-item__title {
+    line-height: 1.55 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+}
+
+/* 2. Subtitle (nếu có mô tả phụ trong option) */
+.v-menu__content .v-select-list .v-list-item__subtitle,
+.v-autocomplete__content .v-list-item__subtitle,
+.v-select__content .v-list-item__subtitle,
+.v-select-list .v-list-item__subtitle {
+    line-height: 1.45 !important;
+    padding-top: 1px !important;
+    padding-bottom: 2px !important;
+}
+
+/* 3. Khung content của từng option trong danh sách */
+.v-menu__content .v-select-list .v-list-item__content,
+.v-autocomplete__content .v-list-item__content,
+.v-select__content .v-list-item__content,
+.v-select-list .v-list-item__content {
+    padding-top: 6px !important;
+    padding-bottom: 6px !important;
+}
+
+/* 4. Chiều cao dòng tối thiểu cho option để không bị ép sát */
+.v-menu__content .v-select-list .v-list-item,
+.v-autocomplete__content .v-list-item,
+.v-select__content .v-list-item,
+.v-select-list .v-list-item {
+    min-height: 38px !important;
+}
+
+/* 5. Đối với trường hợp dùng dense (thu nhỏ gọn) */
+.v-menu__content .v-select-list.v-list--dense .v-list-item,
+.v-select-list .v-list-item--dense,
+.v-autocomplete__content .v-list-item--dense {
+    min-height: 34px !important;
+}
+
+.v-menu__content .v-select-list.v-list--dense .v-list-item .v-list-item__title,
+.v-select-list .v-list-item--dense .v-list-item__title,
+.v-autocomplete__content .v-list-item--dense .v-list-item__title {
+    line-height: 1.5 !important;
+    padding-top: 2px !important;
+    padding-bottom: 2px !important;
+}
+
+/* 6. Text đã chọn hiển thị trên ô input của select / autocomplete */
+.v-select .v-select__selection--comma,
+.v-autocomplete .v-select__selection--comma {
+    line-height: 1.5 !important;
+    margin-top: 4px !important;
+    margin-bottom: 4px !important;
+}

@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "TXNG Sync Hub",
+    "subtitle": "Cổng Đồng bộ Dữ liệu Truy xuất Nguồn gốc Quốc gia"
+  },
+  "menu": {
+    "operations": "Vận hành đồng bộ",
+    "dashboard": "Tổng quan",
+    "syncMonitor": "Giám sát & Lịch sử",
+    "configuration": "Cấu hình đồng bộ",
+    "connections": "Kết nối M-VAN",
+    "dataSources": "Nguồn dữ liệu",
+    "messageTemplates": "Loại thông điệp & XML",
+    "mappingStudio": "Mapping & Chạy thử",
+    "dictionaries": "Từ điển danh mục",
+    "support": "Hỗ trợ & Hệ thống",
+    "userGuide": "Hướng dẫn sử dụng",
+    "users": "Quản lý tài khoản",
+    "roles": "Phân quyền động",
+    "modules": "Quản lý Module",
+    "actions": "Quản lý Action",
+    "auditLogs": "Nhật ký thao tác",
+    "settings": "Cấu hình hệ thống",
+    "security": "An toàn thông tin"
+  },
+  "auth": {
+    "login": "Đăng nhập",
+    "logout": "Đăng xuất",
+    "loginFailed": "Đăng nhập thất bại. Vui lòng kiểm tra lại thông tin.",
+    "usernameOrEmail": "Tên đăng nhập hoặc Email",
+    "password": "Mật khẩu",
+    "remember": "Ghi nhớ đăng nhập",
+    "forgotPassword": "Quên mật khẩu?",
+    "backToLogin": "Quay lại đăng nhập",
+    "sendOtp": "Gửi mã OTP",
+    "resetPassword": "Đặt lại mật khẩu",
+    "otp": "Mã OTP (6 số)",
+    "newPassword": "Mật khẩu mới",
+    "confirmPassword": "Xác nhận mật khẩu"
+  },
+  "common": {
+    "add": "Thêm mới",
+    "create": "Thêm mới",
+    "edit": "Chỉnh sửa",
+    "delete": "Xóa",
+    "save": "Lưu lại",
+    "cancel": "Hủy",
+    "back": "Quay lại",
+    "close": "Đóng",
+    "filter": "Lọc",
+    "search": "Tìm kiếm...",
+    "actions": "Thao tác",
+    "detail": "Chi tiết",
+    "status": "Trạng thái",
+    "active": "Hoạt động",
+    "inactive": "Tạm khóa",
+    "sortOrder": "Thứ tự",
+    "description": "Mô tả",
+    "confirmDelete": "Bạn có chắc chắn muốn xóa bản ghi này?",
+    "forbidden": "Bạn không có quyền thực hiện thao tác này.",
+    "help": "Hướng dẫn"
+  },
+  "upload": {
+    "selectFile": "Chọn tập tin tải lên",
+    "failed": "Tải tập tin lên thất bại."
+  },
+  "system": {
+    "modules": {
+      "title": "Quản lý Module",
+      "subtitle": "Cấu hình danh sách phân hệ và menu động",
+      "create": "Thêm mới Module",
+      "edit": "Cập nhật Module",
+      "code": "Mã Module",
+      "nameVi": "Tên (VI)",
+      "nameEn": "Tên (EN)",
+      "routePath": "Đường dẫn Route",
+      "icon": "Icon (mdi-*)",
+      "isMenu": "Hiển thị Menu",
+      "confirmDelete": "Xác nhận xóa module \"{name}\"?"
+    },
+    "actions": {
+      "title": "Quản lý Action",
+      "subtitle": "Định nghĩa các hành động phân quyền (view, create, update, delete...)",
+      "create": "Thêm mới Action",
+      "edit": "Cập nhật Action",
+      "code": "Mã Action",
+      "nameVi": "Tên (VI)",
+      "nameEn": "Tên (EN)",
+      "confirmDelete": "Xác nhận xóa action \"{name}\"?"
+    },
+    "auditLogs": {
+      "title": "Nhật ký thao tác",
+      "subtitle": "Theo dõi toàn bộ hoạt động thay đổi dữ liệu và truy cập hệ thống",
+      "time": "Thời gian",
+      "username": "Tài khoản",
+      "module": "Module",
+      "method": "Method",
+      "ipAddress": "Địa chỉ IP",
+      "detailTitle": "Chi tiết Nhật ký #{id}",
+      "requestId": "Request ID",
+      "url": "URL",
+      "ipDuration": "IP / Thời gian",
+      "newValues": "Dữ liệu mới (đã che trường nhạy cảm)"
+    }
+  }
+}

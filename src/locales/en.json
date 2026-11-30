@@ -1,0 +1,106 @@
+{
+  "app": {
+    "title": "TXNG Sync Hub",
+    "subtitle": "National Agricultural Traceability Sync Gateway"
+  },
+  "menu": {
+    "operations": "Sync Operations",
+    "dashboard": "Overview",
+    "syncMonitor": "Sync Monitor & Logs",
+    "configuration": "Sync Configuration",
+    "connections": "M-VAN Connections",
+    "dataSources": "Data Sources",
+    "messageTemplates": "Message Types & XML",
+    "mappingStudio": "Mapping Studio",
+    "dictionaries": "Dictionaries",
+    "support": "Support & System",
+    "userGuide": "User Guide",
+    "users": "User Management",
+    "roles": "Dynamic RBAC",
+    "modules": "Module Management",
+    "actions": "Action Management",
+    "auditLogs": "Audit Logs",
+    "settings": "System Settings",
+    "security": "Information Security"
+  },
+  "auth": {
+    "login": "Sign In",
+    "logout": "Sign Out",
+    "loginFailed": "Sign in failed. Please check your credentials.",
+    "usernameOrEmail": "Username or Email",
+    "password": "Password",
+    "remember": "Remember me",
+    "forgotPassword": "Forgot password?",
+    "backToLogin": "Back to Sign In",
+    "sendOtp": "Send OTP",
+    "resetPassword": "Reset Password",
+    "otp": "OTP Code (6 digits)",
+    "newPassword": "New Password",
+    "confirmPassword": "Confirm Password"
+  },
+  "common": {
+    "add": "Add New",
+    "create": "Add New",
+    "edit": "Edit",
+    "delete": "Delete",
+    "save": "Save",
+    "cancel": "Cancel",
+    "back": "Back",
+    "close": "Close",
+    "filter": "Filter",
+    "search": "Search...",
+    "actions": "Actions",
+    "detail": "Detail",
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "sortOrder": "Sort Order",
+    "description": "Description",
+    "confirmDelete": "Are you sure you want to delete this record?",
+    "forbidden": "You do not have permission to perform this action.",
+    "help": "Help"
+  },
+  "upload": {
+    "selectFile": "Select file to upload",
+    "failed": "File upload failed."
+  },
+  "system": {
+    "modules": {
+      "title": "Module Management",
+      "subtitle": "Configure system modules and dynamic navigation menus",
+      "create": "Create Module",
+      "edit": "Edit Module",
+      "code": "Module Code",
+      "nameVi": "Name (VI)",
+      "nameEn": "Name (EN)",
+      "routePath": "Route Path",
+      "icon": "Icon (mdi-*)",
+      "isMenu": "Show in Menu",
+      "confirmDelete": "Confirm deleting module \"{name}\"?"
+    },
+    "actions": {
+      "title": "Action Management",
+      "subtitle": "Define permission actions (view, create, update, delete...)",
+      "create": "Create Action",
+      "edit": "Edit Action",
+      "code": "Action Code",
+      "nameVi": "Name (VI)",
+      "nameEn": "Name (EN)",
+      "confirmDelete": "Confirm deleting action \"{name}\"?"
+    },
+    "auditLogs": {
+      "title": "Audit Logs",
+      "subtitle": "Track all data changes and system access activities",
+      "time": "Timestamp",
+      "username": "Username",
+      "module": "Module",
+      "method": "Method",
+      "ipAddress": "IP Address",
+      "detailTitle": "Audit Log Detail #{id}",
+      "requestId": "Request ID",
+      "url": "URL",
+      "ipDuration": "IP / Duration",
+      "newValues": "New payload (sensitive fields redacted)"
+    }
+  }
+}

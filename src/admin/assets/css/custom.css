@@ -1,0 +1,140 @@
+@font-face {
+    font-family: "UTM Avo";
+    src: url(/fonts/UTM-Avo.ttf)
+}
+@font-face {
+    font-family: "UTM Avo";
+    src: url(/fonts/UTM-AvoBold.ttf);
+    font-weight: bold
+}
+@font-face {
+    font-family: "UTM Avo";
+    src: url(/fonts/UTM-AvoItalic.ttf);
+    font-style: italic
+}
+@font-face {
+    font-family: "UTM Avo";
+    src: url(/fonts/UTM-AvoBold_Italic.ttf);
+    font-style: italic;
+    font-weight: bold
+}
+html, body {
+    font-family: 'UTM Avo', sans-serif !important;
+    font-size: 16px;
+}
+/**
+ * ==============================================
+ * Dot Flashing
+ * ==============================================
+ */
+.dot-flashing {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: #4caf50;
+    color: #4caf50;
+    animation: dot-flashing 1s infinite linear alternate;
+    animation-delay: 0.5s;
+}
+
+.dot-flashing::before, .dot-flashing::after {
+    content: "";
+    display: inline-block;
+    position: absolute;
+    top: 0;
+}
+
+.dot-flashing::before {
+    left: -15px;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: #4caf50;
+    color: #4caf50;
+    animation: dot-flashing 1s infinite alternate;
+    animation-delay: 0s;
+}
+
+.dot-flashing::after {
+    left: 15px;
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    background-color: #4caf50;
+    color: #4caf50;
+    animation: dot-flashing 1s infinite alternate;
+    animation-delay: 1s;
+}
+
+@keyframes dot-flashing {
+    0% {
+        background-color: #4caf50;
+    }
+    50%, 100% {
+        background-color: rgba(76, 175, 80, 0.2);
+    }
+}
+
+.dot-flashing.small, .dot-flashing.small::before, .dot-flashing.small::after {
+    width: 5px;
+    height: 5px;
+}
+
+.dot-flashing.small::before {
+    left: -10px;
+}
+
+.dot-flashing.small::after {
+    left: 10px;
+}
+/* Unsafe input validation shared by plain Vuetify fields and textareas. */
+.input-security-has-error .v-input__slot,
+.input-security-has-error.v-input .v-input__slot {
+  border-color: #ff5252 !important;
+}
+
+.input-security-has-error fieldset {
+  border-color: #ff5252 !important;
+}
+
+.input-security-field-error {
+  display: block !important;
+  flex: 0 0 100%;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0 12px;
+  color: #ff5252;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  overflow: visible !important;
+}
+
+.v-input[data-input-security-error="true"] .v-messages,
+.v-input[data-input-security-error="true"] .v-text-field__details {
+  display: block !important;
+  min-height: 18px !important;
+  height: auto !important;
+  overflow: visible !important;
+}
+
+.v-input[data-input-security-error="true"] .v-messages__message {
+  color: #ff5252 !important;
+  line-height: 1.35 !important;
+  white-space: normal !important;
+  overflow: visible !important;
+}
+.utm-avo-page,
+.utm-avo-page *:not(.v-icon):not(.mdi),
+body.utm-avo-page-active .v-dialog__content,
+body.utm-avo-page-active .v-dialog__content *:not(.v-icon):not(.mdi),
+body.utm-avo-page-active .v-menu__content,
+body.utm-avo-page-active .v-menu__content *:not(.v-icon):not(.mdi),
+body.utm-avo-page-active .v-tooltip__content,
+body.utm-avo-page-active .v-snack__content,
+body.utm-avo-page-active .swal2-container,
+body.utm-avo-page-active .swal2-container *:not(.v-icon):not(.mdi) {
+  font-family: 'UTM Avo', sans-serif !important;
+}
