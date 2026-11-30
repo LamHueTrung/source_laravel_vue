@@ -27,7 +27,7 @@ class UserController extends Controller
 
         $users = User::query()
             ->select([
-                'id', 'username', 'name', 'email', 'phone', 'avatar_url',
+                'id', 'username', 'name', 'email', 'phone', 'province_code', 'ward_code', 'avatar_url',
                 'is_active', 'must_change_password', 'failed_login_attempts',
                 'locked_until', 'last_login_at', 'last_login_ip', 'created_at',
             ])
@@ -62,6 +62,8 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:30'],
+            'province_code' => ['nullable', 'string', 'max:50'],
+            'ward_code' => ['nullable', 'string', 'max:50'],
             'avatar_url' => ['nullable', 'string', 'max:500'],
             'password' => ['required', Password::min(8)->mixedCase()->numbers()],
             'is_active' => ['boolean'],
@@ -79,6 +81,8 @@ class UserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
+            'province_code' => $validated['province_code'] ?? null,
+            'ward_code' => $validated['ward_code'] ?? null,
             'avatar_url' => $validated['avatar_url'] ?? null,
             'password' => $validated['password'],
             'is_active' => $validated['is_active'] ?? true,
@@ -104,6 +108,8 @@ class UserController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => ['nullable', 'string', 'max:30'],
+            'province_code' => ['nullable', 'string', 'max:50'],
+            'ward_code' => ['nullable', 'string', 'max:50'],
             'avatar_url' => ['nullable', 'string', 'max:500'],
             'password' => ['nullable', Password::min(8)->mixedCase()->numbers()],
             'is_active' => ['boolean'],
@@ -122,6 +128,8 @@ class UserController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
+            'province_code' => array_key_exists('province_code', $validated) ? $validated['province_code'] : $user->province_code,
+            'ward_code' => array_key_exists('ward_code', $validated) ? $validated['ward_code'] : $user->ward_code,
             'avatar_url' => array_key_exists('avatar_url', $validated) ? $validated['avatar_url'] : $user->avatar_url,
             'is_active' => $validated['is_active'] ?? $user->is_active,
             'must_change_password' => $validated['must_change_password'] ?? $user->must_change_password,

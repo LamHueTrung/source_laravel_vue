@@ -59,6 +59,48 @@ class DonViHanhChinhController extends Controller
         }
     }
 
+    public function boundaries(Request $request): JsonResponse
+    {
+        try {
+            $province = $request->input('province', $request->input('province_code'));
+            $includeChildren = $request->boolean('include_children', true);
+            $withPolygon = $request->boolean('with_polygon', true);
+
+            return response()->json([
+                'success' => true,
+                'data' => $this->service->getBoundaries($province, $includeChildren, $withPolygon),
+            ]);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
+    public function provinces(Request $request): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->service->getProvinces(),
+            ]);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
+    public function wards(Request $request): JsonResponse
+    {
+        try {
+            $provinceCode = (string) $request->input('province_code', '');
+
+            return response()->json([
+                'success' => true,
+                'data' => $this->service->getWardsByProvince($provinceCode),
+            ]);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
     public function detail(Request $request, string $id): JsonResponse
     {
         try {

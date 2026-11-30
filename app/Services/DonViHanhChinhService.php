@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -477,5 +478,178 @@ class DonViHanhChinhService
         }
 
         return trim($str);
+    }
+
+    /**
+     * Lấy ranh giới tỉnh và danh sách phường/xã trực thuộc (tối ưu cho bản đồ).
+     * Hỗ trợ truyền ProvinceCode hoặc tên tỉnh (VD: 'Vĩnh Long').
+     */
+    public function getBoundaries(?string $province = null, bool $includeChildren = true, bool $withPolygon = true): array
+    {
+        $provinceKey = trim((string) ($province ?? ''));
+
+        $resolver = function () use ($provinceKey, $includeChildren, $withPolygon): array {
+            $selectCols = [
+                'id',
+                'ProvinceCode',
+                'ProvinceName',
+                'ProvinceParent',
+                'toado',
+            ];
+
+            if ($withPolygon) {
+                $selectCols[] = 'polygon';
+            }
+
+            $root = null;
+            if ($provinceKey !== '') {
+                $root = DB::table($this->table)
+                    ->select($selectCols)
+                    ->where('ProvinceCode', $provinceKey)
+                    ->first();
+
+                if (! $root) {
+                    $normalizedTarget = $this->normalizeSearchString($provinceKey);
+                    $candidates = DB::table($this->table)
+                        ->select($selectCols)
+                        ->where(function ($q): void {
+                            $q->whereNull('ProvinceParent')
+                                ->orWhere('ProvinceParent', '')
+                                ->orWhere('ProvinceParent', 'null');
+                        })
+                        ->get();
+
+                    foreach ($candidates as $cand) {
+                        if (str_contains($this->normalizeSearchString($cand->ProvinceName), $normalizedTarget)) {
+                            $root = $cand;
+                            break;
+                        }
+                    }
+
+                    if (! $root) {
+                        $root = DB::table($this->table)
+                            ->select($selectCols)
+                            ->where('ProvinceName', 'like', '%'.$provinceKey.'%')
+                            ->first();
+                    }
+                }
+            } else {
+                $root = DB::table($this->table)
+                    ->select($selectCols)
+                    ->where(function ($q): void {
+                        $q->whereNull('ProvinceParent')
+                            ->orWhere('ProvinceParent', '')
+                            ->orWhere('ProvinceParent', 'null');
+                    })
+                    ->orderBy('ProvinceCode', 'asc')
+                    ->first();
+            }
+
+            $children = [];
+            if ($root && $includeChildren) {
+                $rootCode = (string) $root->ProvinceCode;
+                $directChildren = DB::table($this->table)
+                    ->select($selectCols)
+                    ->where('ProvinceParent', $rootCode)
+                    ->orderBy('ProvinceName', 'asc')
+                    ->get();
+
+                $directCodes = $directChildren->pluck('ProvinceCode')->map(static fn ($c): string => (string) $c)->all();
+                $grandChildren = ! empty($directCodes)
+                    ? DB::table($this->table)
+                        ->select($selectCols)
+                        ->whereIn('ProvinceParent', $directCodes)
+                        ->orderBy('ProvinceName', 'asc')
+                        ->get()
+                    : collect();
+
+                $allChildren = $grandChildren->isNotEmpty() ? $directChildren->merge($grandChildren) : $directChildren;
+
+                $children = $allChildren->map(static fn ($row): array => [
+                    'id' => (int) $row->id,
+                    'ProvinceCode' => (string) $row->ProvinceCode,
+                    'ProvinceName' => $row->ProvinceName,
+                    'ProvinceParent' => $row->ProvinceParent,
+                    'toado' => $row->toado,
+                    'polygon' => $withPolygon ? ($row->polygon ?? null) : null,
+                ])->values()->all();
+            }
+
+            return [
+                'province' => $root ? [
+                    'id' => (int) $root->id,
+                    'ProvinceCode' => (string) $root->ProvinceCode,
+                    'ProvinceName' => $root->ProvinceName,
+                    'ProvinceParent' => $root->ProvinceParent,
+                    'toado' => $root->toado,
+                    'polygon' => $withPolygon ? ($root->polygon ?? null) : null,
+                ] : null,
+                'children' => $children,
+            ];
+        };
+
+        // Không cache vào DB khi có polygon (tránh vượt max_allowed_packet của MySQL)
+        if ($withPolygon) {
+            return $resolver();
+        }
+
+        $cacheKey = 'dvhc_boundaries:'.md5($provinceKey.'|'.($includeChildren ? '1' : '0').'|0');
+
+        return Cache::remember($cacheKey, 300, $resolver);
+    }
+
+    /**
+     * Lấy danh sách tỉnh/thành phố (cấp root, không tải polygon).
+     */
+    public function getProvinces(): array
+    {
+        return DB::table($this->table)
+            ->select(['ProvinceCode', 'ProvinceName'])
+            ->where(function ($q): void {
+                $q->whereNull('ProvinceParent')
+                    ->orWhere('ProvinceParent', '')
+                    ->orWhere('ProvinceParent', 'null');
+            })
+            ->orderBy('ProvinceName', 'asc')
+            ->get()
+            ->map(static fn ($row): array => [
+                'ProvinceCode' => (string) $row->ProvinceCode,
+                'ProvinceName' => $row->ProvinceName,
+            ])
+            ->all();
+    }
+
+    /**
+     * Lấy danh sách phường/xã thuộc một tỉnh/thành phố (không tải polygon).
+     */
+    public function getWardsByProvince(string $provinceCode): array
+    {
+        $code = trim($provinceCode);
+        if ($code === '') {
+            return [];
+        }
+
+        $direct = DB::table($this->table)
+            ->select(['ProvinceCode', 'ProvinceName', 'ProvinceParent'])
+            ->where('ProvinceParent', $code)
+            ->orderBy('ProvinceName', 'asc')
+            ->get();
+
+        $directCodes = $direct->pluck('ProvinceCode')->map(static fn ($c): string => (string) $c)->all();
+        $grandChildren = ! empty($directCodes)
+            ? DB::table($this->table)
+                ->select(['ProvinceCode', 'ProvinceName', 'ProvinceParent'])
+                ->whereIn('ProvinceParent', $directCodes)
+                ->orderBy('ProvinceName', 'asc')
+                ->get()
+            : collect();
+
+        $rows = $grandChildren->isNotEmpty() ? $grandChildren : $direct;
+
+        return $rows->map(static fn ($row): array => [
+            'ProvinceCode' => (string) $row->ProvinceCode,
+            'ProvinceName' => $row->ProvinceName,
+            'ProvinceParent' => $row->ProvinceParent,
+        ])->values()->all();
     }
 }

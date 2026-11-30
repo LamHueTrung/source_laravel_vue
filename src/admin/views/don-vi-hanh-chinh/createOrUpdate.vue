@@ -177,8 +177,20 @@ async function loadDetail() {
         let lat = null;
         let lng = null;
         if (Array.isArray(parsedToaDo) && parsedToaDo.length === 2) {
-            lng = parsedToaDo[0];
-            lat = parsedToaDo[1];
+            lng = Number(parsedToaDo[0]);
+            lat = Number(parsedToaDo[1]);
+        } else if (typeof item.toado === 'string' && item.toado.includes(',')) {
+            const parts = item.toado.replace(/[\[\]\s]/g, '').split(',').map(Number);
+            if (parts.length >= 2 && !Number.isNaN(parts[0]) && !Number.isNaN(parts[1])) {
+                // Định dạng "lat,lng" (vĩ độ VN ~ 8..24) hoặc "lng,lat"
+                if (parts[0] < 30) {
+                    lat = parts[0];
+                    lng = parts[1];
+                } else {
+                    lng = parts[0];
+                    lat = parts[1];
+                }
+            }
         }
 
         form.value = {

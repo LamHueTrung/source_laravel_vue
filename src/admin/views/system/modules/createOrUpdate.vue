@@ -62,7 +62,7 @@
                     <v-col cols="12" md="6">
                         <div class="app-field-group">
                             <label class="app-field-label">{{ t('system.modules.icon') }}</label>
-                            <v-text-field v-model="form.icon" :prepend-inner-icon="form.icon || 'mdi-view-grid-outline'" placeholder="mdi-view-grid-outline" variant="outlined" density="comfortable" hide-details="auto" />
+                            <IconPickerField v-model="form.icon" placeholder="mdi-view-grid-outline" />
                         </div>
                     </v-col>
                     <v-col cols="12" md="6">
@@ -110,11 +110,6 @@
                         </v-row>
                     </v-col>
                 </v-row>
-
-                <div class="base-form-actions mt-4">
-                    <v-btn variant="tonal" color="secondary" prepend-icon="mdi-close" :to="{ name: 'system-modules' }">{{ t('common.cancel') }}</v-btn>
-                    <v-btn type="submit" color="primary" prepend-icon="mdi-content-save-outline" :loading="saving">{{ t('common.save') }}</v-btn>
-                </div>
             </v-form>
         </v-card>
     </div>
@@ -126,6 +121,7 @@ import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import api from '@/plugins/axios';
 import { showRequestError, showSuccess } from '@/utils/swal';
+import IconPickerField from '@/components/common/IconPickerField.vue';
 
 const { t } = useI18n();
 const route = useRoute();

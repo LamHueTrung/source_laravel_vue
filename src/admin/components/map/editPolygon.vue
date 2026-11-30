@@ -39,6 +39,15 @@
                         <v-divider class="my-1" />
                         <v-btn
                             v-if="!readonly"
+                            icon="mdi-map-marker-plus"
+                            size="small"
+                            :variant="activeTool === 'point' ? 'flat' : 'text'"
+                            :color="activeTool === 'point' ? 'error' : 'grey-darken-2'"
+                            title="Chọn/đặt điểm tọa độ (Click trên bản đồ)"
+                            @click="setTool('point')"
+                        />
+                        <v-btn
+                            v-if="!readonly"
                             icon="mdi-vector-polygon-variant"
                             size="small"
                             :variant="activeTool === 'draw' ? 'flat' : 'text'"
@@ -52,8 +61,18 @@
                             size="small"
                             :variant="activeTool === 'modify' ? 'flat' : 'text'"
                             :color="activeTool === 'modify' ? 'primary' : 'grey-darken-2'"
-                            title="Chỉnh sửa đỉnh"
+                            title="Chỉnh sửa đỉnh vùng"
                             @click="setTool('modify')"
+                        />
+                        <v-btn
+                            v-if="!readonly"
+                            icon="mdi-crosshairs-gps"
+                            size="small"
+                            variant="text"
+                            color="success"
+                            title="Lấy tâm vùng làm điểm tọa độ"
+                            :disabled="vertices.length === 0"
+                            @click="setPointFromPolygonCenter"
                         />
                         <v-btn
                             v-if="!readonly"
@@ -87,8 +106,66 @@
                     class="vertex-panel d-flex flex-column"
                     :style="{ height: isFullscreen ? 'calc(100vh - 24px)' : height }"
                 >
+                    <!-- Khối Điểm tọa độ (Marker) tích hợp chung -->
+                    <div class="px-3 py-2 border-b bg-blue-lighten-5">
+                        <div class="d-flex align-center justify-space-between mb-2">
+                            <span class="text-caption font-weight-bold text-primary d-flex align-center ga-1">
+                                <v-icon icon="mdi-map-marker" size="15" color="error" />
+                                Điểm tọa độ (Marker)
+                            </span>
+                            <div v-if="!readonly" class="d-flex align-center ga-1">
+                                <v-btn
+                                    v-if="vertices.length > 0"
+                                    size="x-small"
+                                    color="success"
+                                    variant="text"
+                                    icon="mdi-crosshairs-gps"
+                                    title="Lấy tâm vùng làm điểm"
+                                    @click="setPointFromPolygonCenter"
+                                />
+                                <v-btn
+                                    v-if="pointLatInput !== '' || pointLngInput !== ''"
+                                    size="x-small"
+                                    color="error"
+                                    variant="text"
+                                    icon="mdi-close"
+                                    title="Xóa điểm tọa độ"
+                                    @click="clearPoint"
+                                />
+                            </div>
+                        </div>
+                        <div class="d-flex align-center ga-1">
+                            <v-text-field
+                                v-model="pointLngInput"
+                                type="number"
+                                step="0.000001"
+                                placeholder="Kinh độ (Lng)"
+                                density="compact"
+                                variant="outlined"
+                                bg-color="white"
+                                hide-details
+                                :readonly="readonly"
+                                @keyup.enter="applyPointInputs"
+                                @blur="applyPointInputs"
+                            />
+                            <v-text-field
+                                v-model="pointLatInput"
+                                type="number"
+                                step="0.000001"
+                                placeholder="Vĩ độ (Lat)"
+                                density="compact"
+                                variant="outlined"
+                                bg-color="white"
+                                hide-details
+                                :readonly="readonly"
+                                @keyup.enter="applyPointInputs"
+                                @blur="applyPointInputs"
+                            />
+                        </div>
+                    </div>
+
                     <div class="d-flex align-center justify-space-between px-3 py-2 border-b bg-grey-lighten-5 ga-1">
-                        <span class="text-body-2 font-weight-bold">Tọa độ ({{ vertices.length }})</span>
+                        <span class="text-body-2 font-weight-bold">Ranh giới vùng ({{ vertices.length }} đỉnh)</span>
                         <div v-if="!readonly" class="d-flex align-center ga-1">
                             <v-btn
                                 size="x-small"
@@ -118,34 +195,30 @@
                         </div>
 
                         <div
-                            v-for="(pt, idx) in vertices"
+                            v-for="(pt, idx) in visibleVertices"
                             :key="idx"
-                            class="vertex-item d-flex align-center ga-1 mb-2"
+                            class="vertex-item d-flex align-center ga-1 mb-1"
                         >
                             <span class="vertex-index text-caption font-weight-bold text-medium-emphasis">
                                 {{ idx + 1 }}
                             </span>
-                            <v-text-field
-                                :model-value="pt[0]"
+                            <input
+                                :value="pt[0]"
                                 type="number"
                                 step="0.000001"
                                 placeholder="Kinh độ (Lng)"
-                                density="compact"
-                                variant="outlined"
-                                hide-details
+                                class="vertex-native-input"
                                 :readonly="readonly"
-                                @update:model-value="updateVertex(idx, 0, $event)"
+                                @change="updateVertex(idx, 0, $event.target.value)"
                             />
-                            <v-text-field
-                                :model-value="pt[1]"
+                            <input
+                                :value="pt[1]"
                                 type="number"
                                 step="0.000001"
                                 placeholder="Vĩ độ (Lat)"
-                                density="compact"
-                                variant="outlined"
-                                hide-details
+                                class="vertex-native-input"
                                 :readonly="readonly"
-                                @update:model-value="updateVertex(idx, 1, $event)"
+                                @change="updateVertex(idx, 1, $event.target.value)"
                             />
                             <v-btn
                                 v-if="!readonly"
@@ -156,6 +229,17 @@
                                 title="Xóa đỉnh"
                                 @click="removeVertex(idx)"
                             />
+                        </div>
+
+                        <div v-if="vertices.length > visibleLimit" class="text-center pt-2 pb-1">
+                            <v-btn
+                                size="x-small"
+                                variant="tonal"
+                                color="primary"
+                                @click="visibleLimit += 50"
+                            >
+                                Xem thêm ({{ vertices.length - visibleLimit }} đỉnh còn lại)
+                            </v-btn>
                         </div>
                     </div>
                 </v-card>
@@ -196,11 +280,12 @@
 </template>
 
 <script setup>
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue';
 import 'ol/ol.css';
 import Map from 'ol/Map';
 import View from 'ol/View';
 import Feature from 'ol/Feature';
+import Point from 'ol/geom/Point';
 import Polygon from 'ol/geom/Polygon';
 import TileLayer from 'ol/layer/Tile';
 import LayerGroup from 'ol/layer/Group';
@@ -210,30 +295,38 @@ import VectorSource from 'ol/source/Vector';
 import Draw from 'ol/interaction/Draw';
 import Modify from 'ol/interaction/Modify';
 import Snap from 'ol/interaction/Snap';
+import Translate from 'ol/interaction/Translate';
 import GeoJSON from 'ol/format/GeoJSON';
+import { getCenter, isEmpty as isEmptyExtent } from 'ol/extent';
 import { fromLonLat, toLonLat } from 'ol/proj';
 import { getArea } from 'ol/sphere';
-import { Fill, Stroke, Style } from 'ol/style';
+import { Circle as CircleStyle, Fill, Stroke, Style } from 'ol/style';
 
 const VIETMAP_KEY = import.meta.env.VITE_VIETMAP_KEY || 'd1fd24478ac55f878be02779c7a4a0a968dab2c30076bd4d';
 
 const props = defineProps({
     modelValue: { type: [Object, Array, String], default: null },
-    height: { type: String, default: '420px' },
-    defaultCenter: { type: Array, default: () => [105.635, 10.455] },
+    lat: { type: [Number, String], default: null },
+    lng: { type: [Number, String], default: null },
+    height: { type: String, default: '460px' },
+    defaultCenter: { type: Array, default: () => [105.9722, 10.2537] },
     defaultZoom: { type: Number, default: 11 },
     readonly: { type: Boolean, default: false },
     showVertexList: { type: Boolean, default: true },
 });
 
-const emit = defineEmits(['update:modelValue', 'area-change']);
+const emit = defineEmits(['update:modelValue', 'update:lat', 'update:lng', 'area-change']);
 
 const mapEl = ref(null);
 const baseLayerKey = ref('vietmap');
 const isFullscreen = ref(false);
-const activeTool = ref('modify'); // 'draw' | 'modify'
+const activeTool = ref('point'); // 'point' | 'draw' | 'modify'
 const areaHa = ref(0);
-const vertices = ref([]); // [[lng, lat], ...]
+const vertices = shallowRef([]); // [[lng, lat], ...] — dùng shallowRef tránh deep proxy lag
+const visibleLimit = ref(50);
+const visibleVertices = computed(() => vertices.value.slice(0, visibleLimit.value));
+const pointLatInput = ref(props.lat ?? '');
+const pointLngInput = ref(props.lng ?? '');
 const arrayDialog = ref(false);
 const arrayInputText = ref('');
 const arrayError = ref('');
@@ -242,14 +335,26 @@ let map = null;
 let vietmapLayer = null;
 let satLayer = null;
 let vectorSource = null;
+let markerSource = null;
+let markerFeature = null;
 let drawInteraction = null;
 let modifyInteraction = null;
 let snapInteraction = null;
+let resizeObserver = null;
+let pendingFocus = false;
 const geojsonFormat = new GeoJSON();
 
 const polygonStyle = new Style({
     fill: new Fill({ color: 'rgba(29, 95, 232, 0.20)' }),
     stroke: new Stroke({ color: '#1D5FE8', width: 2.5 }),
+});
+
+const markerStyle = new Style({
+    image: new CircleStyle({
+        radius: 8,
+        fill: new Fill({ color: '#DC2626' }),
+        stroke: new Stroke({ color: '#FFFFFF', width: 2.5 }),
+    }),
 });
 
 function extractVerticesFromSource() {
@@ -258,14 +363,43 @@ function extractVerticesFromSource() {
     if (!features.length) return [];
     const geom = features[0].getGeometry();
     if (!geom) return [];
+
+    const geomType = geom.getType();
     const coords = geom.getCoordinates?.();
     if (!Array.isArray(coords) || !coords.length) return [];
-    const ring = Array.isArray(coords[0]?.[0]) ? coords[0] : coords;
-    // Bỏ điểm khép vòng cuối cùng nếu trùng điểm đầu
-    const list = ring.map((c) => {
+
+    let ring = [];
+    if (geomType === 'MultiPolygon') {
+        // Lấy vòng ngoài của polygon lớn nhất (nhiều đỉnh nhất) trong MultiPolygon
+        let bestRing = [];
+        for (const poly of coords) {
+            if (Array.isArray(poly?.[0]) && poly[0].length > bestRing.length) {
+                bestRing = poly[0];
+            }
+        }
+        ring = bestRing;
+    } else if (geomType === 'Polygon') {
+        ring = Array.isArray(coords[0]) ? coords[0] : [];
+    } else if (geomType === 'LineString') {
+        ring = coords;
+    } else if (geomType === 'MultiLineString') {
+        ring = Array.isArray(coords[0]) ? coords[0] : [];
+    } else {
+        ring = Array.isArray(coords[0]?.[0]) ? coords[0] : coords;
+    }
+
+    const list = [];
+    for (const c of ring) {
+        if (!Array.isArray(c) || c.length < 2 || Number.isNaN(Number(c[0])) || Number.isNaN(Number(c[1]))) {
+            continue;
+        }
         const [lng, lat] = toLonLat(c);
-        return [Number(lng.toFixed(6)), Number(lat.toFixed(6))];
-    });
+        if (!Number.isNaN(lng) && !Number.isNaN(lat)) {
+            list.push([Number(lng.toFixed(6)), Number(lat.toFixed(6))]);
+        }
+    }
+
+    // Bỏ điểm khép vòng cuối cùng nếu trùng điểm đầu
     if (list.length > 1) {
         const first = list[0];
         const last = list[list.length - 1];
@@ -274,6 +408,39 @@ function extractVerticesFromSource() {
         }
     }
     return list;
+}
+
+function focusToData() {
+    if (!map) return;
+    map.updateSize();
+    const size = map.getSize();
+    if (!size || size[0] <= 0 || size[1] <= 0) {
+        pendingFocus = true;
+        return;
+    }
+    pendingFocus = false;
+
+    if (vectorSource && vectorSource.getFeatures().length > 0) {
+        const extent = vectorSource.getExtent();
+        if (extent && !isEmptyExtent(extent)) {
+            map.getView().fit(extent, { size, padding: [48, 48, 48, 48], maxZoom: 15, duration: 280 });
+            return;
+        }
+    }
+    if (
+        props.lat !== null &&
+        props.lng !== null &&
+        props.lat !== '' &&
+        props.lng !== '' &&
+        !Number.isNaN(Number(props.lat)) &&
+        !Number.isNaN(Number(props.lng))
+    ) {
+        map.getView().animate({
+            center: fromLonLat([Number(props.lng), Number(props.lat)]),
+            zoom: 14,
+            duration: 280,
+        });
+    }
 }
 
 function syncOutput(updateVertices = true) {
@@ -432,9 +599,72 @@ function setTool(tool) {
         });
         map.addInteraction(drawInteraction);
         activeTool.value = 'draw';
+        if (modifyInteraction) modifyInteraction.setActive(false);
+        if (snapInteraction) snapInteraction.setActive(false);
+    } else if (tool === 'point') {
+        activeTool.value = 'point';
+        if (modifyInteraction) modifyInteraction.setActive(false);
+        if (snapInteraction) snapInteraction.setActive(false);
     } else {
         activeTool.value = 'modify';
+        if (modifyInteraction) modifyInteraction.setActive(true);
+        if (snapInteraction) snapInteraction.setActive(true);
     }
+}
+
+function setMarker(lng, lat, recenter = false, zoom = 14) {
+    if (!markerSource) return;
+    if (lng === null || lat === null || lng === '' || lat === '' || Number.isNaN(Number(lng)) || Number.isNaN(Number(lat))) {
+        return;
+    }
+    const coord = fromLonLat([Number(lng), Number(lat)]);
+    if (!markerFeature) {
+        markerFeature = new Feature({ geometry: new Point(coord) });
+        markerFeature.setStyle(markerStyle);
+        markerSource.addFeature(markerFeature);
+    } else {
+        markerFeature.getGeometry().setCoordinates(coord);
+    }
+    if (recenter && map) {
+        map.getView().animate({ center: coord, zoom: Math.max(map.getView().getZoom() || 12, zoom), duration: 280 });
+    }
+}
+
+function emitPoint(lng, lat) {
+    const fixedLat = Number(Number(lat).toFixed(6));
+    const fixedLng = Number(Number(lng).toFixed(6));
+    pointLatInput.value = fixedLat;
+    pointLngInput.value = fixedLng;
+    emit('update:lat', fixedLat);
+    emit('update:lng', fixedLng);
+}
+
+function applyPointInputs() {
+    if (pointLatInput.value === '' || pointLngInput.value === '') return;
+    const lat = Number(pointLatInput.value);
+    const lng = Number(pointLngInput.value);
+    if (Number.isNaN(lat) || Number.isNaN(lng)) return;
+    setMarker(lng, lat, true, 14);
+    emitPoint(lng, lat);
+}
+
+function clearPoint() {
+    pointLatInput.value = '';
+    pointLngInput.value = '';
+    if (markerSource) markerSource.clear();
+    markerFeature = null;
+    emit('update:lat', null);
+    emit('update:lng', null);
+}
+
+function setPointFromPolygonCenter() {
+    if (!vectorSource) return;
+    const extent = vectorSource.getExtent();
+    if (!extent || isEmptyExtent(extent)) return;
+    const center = getCenter(extent);
+    const [lng, lat] = toLonLat(center);
+    setMarker(lng, lat, true, 13);
+    emitPoint(lng, lat);
 }
 
 function undoLastPoint() {
@@ -471,8 +701,24 @@ function toggleFullscreen() {
 
 function panTo(lng, lat, zoom = 14) {
     if (!map) return;
+    setMarker(lng, lat, false);
     map.getView().animate({ center: fromLonLat([Number(lng), Number(lat)]), zoom, duration: 350 });
 }
+
+watch(
+    () => [props.lat, props.lng],
+    ([newLat, newLng]) => {
+        pointLatInput.value = newLat ?? '';
+        pointLngInput.value = newLng ?? '';
+        if (newLat !== null && newLng !== null && newLat !== '' && newLng !== '') {
+            const hasPoly = vectorSource && vectorSource.getFeatures().length > 0;
+            setMarker(newLng, newLat, !hasPoly, 14);
+        } else if (markerSource) {
+            markerSource.clear();
+            markerFeature = null;
+        }
+    }
+);
 
 watch(baseLayerKey, (val) => {
     if (vietmapLayer) vietmapLayer.setVisible(val === 'vietmap');
@@ -508,27 +754,72 @@ onMounted(() => {
     vectorSource = new VectorSource();
     const vectorLayer = new VectorLayer({ source: vectorSource, style: polygonStyle, zIndex: 10 });
 
+    markerSource = new VectorSource();
+    const markerLayer = new VectorLayer({ source: markerSource, zIndex: 15 });
+
+    const initialCenter =
+        props.lat && props.lng ? fromLonLat([Number(props.lng), Number(props.lat)]) : fromLonLat(props.defaultCenter);
+
     map = new Map({
         target: mapEl.value,
         controls: [],
-        layers: [vietmapLayer, satLayer, vectorLayer],
-        view: new View({ center: fromLonLat(props.defaultCenter), zoom: props.defaultZoom }),
+        layers: [vietmapLayer, satLayer, vectorLayer, markerLayer],
+        view: new View({ center: initialCenter, zoom: props.defaultZoom }),
     });
 
+    if (props.lat && props.lng) {
+        setMarker(props.lng, props.lat, false);
+    }
+
     if (!props.readonly) {
+        map.on('singleclick', (evt) => {
+            if (activeTool.value !== 'point') return;
+            const [lng, lat] = toLonLat(evt.coordinate);
+            setMarker(lng, lat, false);
+            emitPoint(lng, lat);
+        });
+
+        const translateMarker = new Translate({ layers: [markerLayer] });
+        translateMarker.on('translateend', (evt) => {
+            const feat = evt.features.item(0);
+            if (!feat) return;
+            const [lng, lat] = toLonLat(feat.getGeometry().getCoordinates());
+            emitPoint(lng, lat);
+        });
+        map.addInteraction(translateMarker);
+
         modifyInteraction = new Modify({ source: vectorSource });
+        modifyInteraction.setActive(false); // Chỉ bật khi chọn công cụ 'modify' để tránh lag pointermove
         modifyInteraction.on('modifyend', () => syncOutput(true));
         map.addInteraction(modifyInteraction);
         snapInteraction = new Snap({ source: vectorSource });
+        snapInteraction.setActive(false);
         map.addInteraction(snapInteraction);
     }
 
     if (props.modelValue) {
         loadGeoJson(props.modelValue, true);
     }
+    focusToData();
+
+    if (mapEl.value && typeof ResizeObserver !== 'undefined') {
+        resizeObserver = new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (!map || !rect || rect.width <= 0 || rect.height <= 0) return;
+            map.updateSize();
+            if (pendingFocus) {
+                focusToData();
+            }
+        });
+        resizeObserver.observe(mapEl.value);
+    }
 });
 
 onBeforeUnmount(() => {
+    if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+    }
     if (map) {
         map.setTarget(null);
         map = null;
@@ -599,5 +890,26 @@ defineExpose({ loadGeoJson, clearPolygons, panTo });
 .vertex-index {
     min-width: 22px;
     text-align: center;
+}
+.vertex-native-input {
+    width: 100%;
+    min-width: 0;
+    height: 30px;
+    padding: 0 8px;
+    font-size: 12px;
+    border: 1px solid rgba(15, 23, 42, 0.22);
+    border-radius: 6px;
+    background: #fff;
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.vertex-native-input:focus {
+    border-color: #1976d2;
+}
+
+.vertex-native-input[readonly] {
+    background: #f8fafc;
+    color: #64748b;
 }
 </style>

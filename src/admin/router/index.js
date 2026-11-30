@@ -133,6 +133,12 @@ const routes = [
                 component: () => import('@/views/don-vi-hanh-chinh/createOrUpdate.vue'),
                 meta: { permission: 'don_vi_hanh_chinh.update', title: 'Cập nhật đơn vị hành chính' },
             },
+            {
+                path: 'tong-quan-ban-do',
+                name: 'tong-quan-ban-do',
+                component: () => import('@/views/01_tongquanbando/index.vue'),
+                meta: { permission: 'don_vi_hanh_chinh.view', title: 'Tổng quan bản đồ' },
+            },
         ],
     },
     {

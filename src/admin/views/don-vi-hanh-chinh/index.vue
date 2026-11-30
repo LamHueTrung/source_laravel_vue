@@ -70,9 +70,9 @@
                 </div>
             </div>
 
-            <!-- Bảng cây phân cấp -->
-            <div class="dvhc-table-wrapper">
-                <v-table density="comfortable" class="dvhc-tree-table">
+            <!-- Bảng cây phân cấp (height 100% + scroll loading) -->
+            <div ref="tableWrapperRef" class="dvhc-table-wrapper" @scroll.passive="onTableScroll">
+                <v-table density="comfortable" fixed-header class="dvhc-tree-table">
                     <thead>
                         <tr>
                             <th>TÊN ĐƠN VỊ HÀNH CHÍNH</th>
@@ -194,20 +194,14 @@
                                 </div>
                             </td>
                         </tr>
+                        <tr v-if="loadingMore">
+                            <td colspan="5" class="text-center py-4">
+                                <v-progress-circular indeterminate color="primary" size="22" class="mr-2" />
+                                <span class="text-caption text-medium-emphasis">Đang tải thêm dữ liệu...</span>
+                            </td>
+                        </tr>
                     </tbody>
                 </v-table>
-            </div>
-
-            <div v-if="pagination.has_more" class="text-center pt-3">
-                <v-btn
-                    variant="tonal"
-                    color="primary"
-                    size="small"
-                    :loading="loadingMore"
-                    @click="loadMore"
-                >
-                    Tải thêm đơn vị...
-                </v-btn>
             </div>
         </v-card>
     </div>
@@ -229,6 +223,7 @@ const canDelete = computed(() => auth.hasPermission('don_vi_hanh_chinh.delete'))
 
 const loading = ref(false);
 const loadingMore = ref(false);
+const tableWrapperRef = ref(null);
 const keyword = ref('');
 const selectedRoot = ref(null);
 const parentList = ref([]);
@@ -335,6 +330,14 @@ function handleClearSearch() {
     fetchTree(1, false);
 }
 
+function onTableScroll(evt) {
+    const el = evt?.target || tableWrapperRef.value;
+    if (!el || loading.value || loadingMore.value || !pagination.value.has_more) return;
+    if (el.scrollTop + el.clientHeight >= el.scrollHeight - 80) {
+        loadMore();
+    }
+}
+
 function loadMore() {
     if (pagination.value.has_more && !loadingMore.value) {
         fetchTree(pagination.value.page + 1, true);
@@ -378,15 +381,31 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.dvhc-card {
+.dvhc-page {
+    height: calc(100vh - 96px);
     display: flex;
     flex-direction: column;
-    min-height: calc(100vh - 200px);
+    overflow: hidden;
+}
+
+.dvhc-card {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 .dvhc-table-wrapper {
     flex: 1 1 auto;
-    min-height: 420px;
+    min-height: 0;
+    overflow-y: auto;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    border-radius: 8px;
+}
+
+.dvhc-tree-table {
+    height: 100%;
 }
 
 .dvhc-toggle-btn {

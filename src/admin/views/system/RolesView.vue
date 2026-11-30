@@ -1,115 +1,56 @@
 <template>
-    <div class="base-page">
-        <div class="base-page-header">
-            <div>
-                <h1 class="base-page-title">{{ t('menu.roles') }}</h1>
-                <p class="base-page-subtitle">
-                    Quản lý danh sách vai trò và phân quyền động theo Module → Action
-                </p>
+    <BaseDataTableList
+        ref="tableRef"
+        :title="t('menu.roles')"
+        subtitle="Quản lý danh sách vai trò và phân quyền động theo Module → Action"
+        api-url="/roles"
+        module-code="roles"
+        :headers="headers"
+        search-placeholder="Tìm theo mã hoặc tên vai trò..."
+        :create-text="t('common.add')"
+        @create="router.push({ name: 'roles-create' })"
+        @edit="(item) => router.push({ name: 'roles-edit', params: { id: item.id } })"
+    >
+        <template #item.code="{ item }">
+            <div class="d-flex align-center ga-2">
+                <span class="font-weight-medium">{{ item.code }}</span>
+                <v-chip v-if="item.is_system" size="x-small" color="warning" variant="tonal">Hệ thống</v-chip>
             </div>
-            <v-btn
-                v-if="auth.hasPermission('roles.create')"
-                color="primary"
-                prepend-icon="mdi-plus"
-                :to="{ name: 'roles-create' }"
-            >
-                {{ t('common.add') }}
-            </v-btn>
-        </div>
+        </template>
 
-        <v-card rounded="lg" elevation="1" class="pa-4">
-            <div class="d-flex flex-wrap align-center ga-3 mb-4">
-                <v-text-field
-                    v-model="search"
-                    placeholder="Tìm theo mã hoặc tên vai trò..."
-                    prepend-inner-icon="mdi-magnify"
-                    density="compact"
-                    variant="outlined"
-                    hide-details
-                    clearable
-                    style="min-width: 260px; max-width: 360px"
-                    @keyup.enter="loadData"
-                    @click:clear="loadData"
-                />
-                <v-btn color="primary" variant="tonal" prepend-icon="mdi-magnify" @click="loadData">Tìm kiếm</v-btn>
-            </div>
+        <template #item.default_route="{ item }">
+            <code>{{ item.default_route || '/' }}</code>
+        </template>
 
-            <v-data-table
-                :headers="headers"
-                :items="roles"
-                :loading="loading"
-                item-value="id"
-                density="comfortable"
-            >
-                <template #item.code="{ item }">
-                    <div class="d-flex align-center ga-2">
-                        <span class="font-weight-medium">{{ item.code }}</span>
-                        <v-chip v-if="item.is_system" size="x-small" color="warning" variant="tonal">Hệ thống</v-chip>
-                    </div>
-                </template>
+        <template #item.users_count="{ item }">
+            <v-chip size="small" color="secondary" variant="tonal">
+                {{ item.users_count || 0 }} tài khoản
+            </v-chip>
+        </template>
 
-                <template #item.default_route="{ item }">
-                    <code>{{ item.default_route || '/' }}</code>
-                </template>
+        <template #item.permissions="{ item }">
+            <v-chip size="small" color="primary" variant="tonal">
+                {{ (item.permissions || []).length }} quyền
+            </v-chip>
+        </template>
 
-                <template #item.users_count="{ item }">
-                    <v-chip size="small" color="secondary" variant="tonal">
-                        {{ item.users_count || 0 }} tài khoản
-                    </v-chip>
-                </template>
-
-                <template #item.permissions="{ item }">
-                    <v-chip size="small" color="primary" variant="tonal">
-                        {{ (item.permissions || []).length }} quyền
-                    </v-chip>
-                </template>
-
-                <template #item.is_active="{ item }">
-                    <v-chip size="small" :color="item.is_active ? 'success' : 'grey'" variant="tonal">
-                        {{ item.is_active ? t('common.active') : t('common.inactive') }}
-                    </v-chip>
-                </template>
-
-                <template #item.actions="{ item }">
-                    <div class="d-flex justify-end ga-1">
-                        <v-btn
-                            v-if="auth.hasPermission('roles.update')"
-                            icon="mdi-pencil"
-                            size="small"
-                            variant="text"
-                            color="primary"
-                            title="Chỉnh sửa phân quyền"
-                            :to="{ name: 'roles-edit', params: { id: item.id } }"
-                        />
-                        <v-btn
-                            v-if="auth.hasPermission('roles.delete') && !item.is_system"
-                            icon="mdi-delete"
-                            size="small"
-                            variant="text"
-                            color="error"
-                            title="Xóa vai trò"
-                            @click="handleDelete(item)"
-                        />
-                    </div>
-                </template>
-            </v-data-table>
-        </v-card>
-    </div>
+        <template #item.is_active="{ item }">
+            <v-chip size="small" :color="item.is_active ? 'success' : 'grey'" variant="tonal">
+                {{ item.is_active ? t('common.active') : t('common.inactive') }}
+            </v-chip>
+        </template>
+    </BaseDataTableList>
 </template>
 
 <script setup>
-import { onMounted, ref } from 'vue';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
-import api from '@/plugins/axios';
-import { useAuthStore } from '@/stores/auth';
-import { modal, showRequestError, showSuccess } from '@/utils/swal';
+import BaseDataTableList from '@/components/common/BaseDataTableList.vue';
 
 const { t } = useI18n();
-const auth = useAuthStore();
-
-const roles = ref([]);
-const search = ref('');
-const loading = ref(false);
+const router = useRouter();
+const tableRef = ref(null);
 
 const headers = [
     { title: 'Mã vai trò', key: 'code', minWidth: 180 },
@@ -118,38 +59,5 @@ const headers = [
     { title: 'Tài khoản', key: 'users_count', align: 'center', width: 120 },
     { title: 'Số quyền', key: 'permissions', sortable: false, align: 'center', width: 120 },
     { title: 'Trạng thái', key: 'is_active', align: 'center', width: 130 },
-    { title: 'Thao tác', key: 'actions', sortable: false, align: 'end', width: 120 },
 ];
-
-async function loadData() {
-    loading.value = true;
-    try {
-        const { data } = await api.get('/roles', { params: { search: search.value || undefined } });
-        roles.value = data.data || [];
-    } catch (e) {
-        showRequestError(e, 'Tải dữ liệu thất bại', 'Không thể tải danh sách vai trò.');
-    } finally {
-        loading.value = false;
-    }
-}
-
-async function handleDelete(role) {
-    const res = await modal({
-        icon: 'question',
-        title: 'Xác nhận xóa vai trò',
-        text: `Bạn có chắc chắn muốn xóa vai trò "${role.name}"?`,
-        showCancelButton: true,
-    });
-    if (!res.isConfirmed) return;
-
-    try {
-        await api.delete(`/roles/${role.id}`);
-        await showSuccess('Thành công', 'Đã xóa vai trò thành công.');
-        await loadData();
-    } catch (e) {
-        showRequestError(e, 'Xóa thất bại', 'Không thể xóa vai trò này.');
-    }
-}
-
-onMounted(loadData);
 </script>

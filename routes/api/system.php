@@ -58,6 +58,9 @@ Route::middleware(['auth:sanctum', 'session.timeout'])->group(function (): void 
     Route::get('/audit-logs/{auditLog}', [AuditLogController::class, 'show'])->middleware('permission:audit_logs.view');
 
     // Quản lý Đơn vị hành chính
+    Route::get('/don-vi-hanh-chinh/provinces', [DonViHanhChinhController::class, 'provinces']);
+    Route::get('/don-vi-hanh-chinh/wards', [DonViHanhChinhController::class, 'wards']);
+    Route::get('/don-vi-hanh-chinh/boundaries', [DonViHanhChinhController::class, 'boundaries']);
     Route::get('/don-vi-hanh-chinh/tree', [DonViHanhChinhController::class, 'tree'])->middleware('permission:don_vi_hanh_chinh.view');
     Route::get('/don-vi-hanh-chinh/parents', [DonViHanhChinhController::class, 'parents'])->middleware('permission:don_vi_hanh_chinh.view|don_vi_hanh_chinh.create|don_vi_hanh_chinh.update');
     Route::get('/don-vi-hanh-chinh/detail/{id}', [DonViHanhChinhController::class, 'detail'])->middleware('permission:don_vi_hanh_chinh.view|don_vi_hanh_chinh.update');

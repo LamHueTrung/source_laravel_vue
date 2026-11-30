@@ -118,6 +118,10 @@
                             />
                         </div>
                     </v-col>
+                    <DonViHanhChinhSelect
+                        v-model:province-code="form.province_code"
+                        v-model:ward-code="form.ward_code"
+                    />
                     <v-col cols="12" md="6">
                         <div class="app-field-group">
                             <label class="app-field-label">
@@ -166,6 +170,7 @@ import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import api from '@/plugins/axios';
 import { showRequestError, showSuccess } from '@/utils/swal';
+import DonViHanhChinhSelect from '@/components/common/DonViHanhChinhSelect.vue';
 
 const route = useRoute();
 const router = useRouter();
@@ -183,6 +188,8 @@ const form = reactive({
     name: '',
     email: '',
     phone: '',
+    province_code: null,
+    ward_code: null,
     avatar_url: null,
     password: '',
     is_active: true,
@@ -245,6 +252,8 @@ async function loadInitial() {
                 name: u.name || '',
                 email: u.email || '',
                 phone: u.phone || '',
+                province_code: u.province_code || null,
+                ward_code: u.ward_code || null,
                 avatar_url: u.avatar_url || null,
                 password: '',
                 is_active: Boolean(u.is_active),

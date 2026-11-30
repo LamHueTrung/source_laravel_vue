@@ -16,6 +16,8 @@ class User extends Authenticatable
         'name',
         'email',
         'phone',
+        'province_code',
+        'ward_code',
         'avatar_url',
         'password',
         'is_active',
