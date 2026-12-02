@@ -20,7 +20,13 @@
             <div class="neo-login-container">
                 <!-- 3D Squircle Brand Emblem -->
                 <div class="neo-logo-box mx-auto mb-6">
-                    <v-img v-if="systemConfig.appLogo" :src="systemConfig.appLogo" width="68" height="68" contain />
+                    <img
+                        v-if="systemConfig.appLogo && !logoError"
+                        :src="systemConfig.appLogo"
+                        :alt="systemConfig.appName"
+                        class="neo-logo-img"
+                        @error="logoError = true"
+                    />
                     <svg v-else width="56" height="56" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="wave1" x1="12" y1="12" x2="50" y2="52" gradientUnits="userSpaceOnUse">
@@ -108,7 +114,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { reactive, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { useAuthStore } from '@/stores/auth';
@@ -125,6 +131,11 @@ const showPass = ref(false);
 const loading = ref(false);
 const errorMsg = ref('');
 const isDark = ref(false);
+const logoError = ref(false);
+
+watch(() => systemConfig.appLogo, () => {
+    logoError.value = false;
+});
 
 function toggleLocale() {
     const next = locale.value === 'vi' ? 'en' : 'vi';
@@ -241,6 +252,12 @@ async function submit() {
     display: flex;
     align-items: center;
     justify-content: center;
+}
+
+.neo-logo-img {
+    width: 68px;
+    height: 68px;
+    object-fit: contain;
 }
 
 .neo-login-dark .neo-logo-box {

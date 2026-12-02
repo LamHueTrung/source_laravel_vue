@@ -272,13 +272,17 @@ async function save() {
     try {
         // Upload các file ảnh đang chờ trước khi lưu cấu hình
         for (const [key, file] of Object.entries(pendingFiles)) {
+            const target = configs.value.find((c) => c.key === key);
             const fd = new FormData();
             fd.append('image', file);
+            fd.append('module_code', 'system_config');
+            if (target?.is_public || key === 'app_logo') {
+                fd.append('visibility', 'public');
+            }
             const { data: upRes } = await api.post('/uploads/image', fd, {
                 headers: { 'Content-Type': 'multipart/form-data' },
             });
             const url = upRes.url || upRes.data?.url || upRes.data?.path || '';
-            const target = configs.value.find((c) => c.key === key);
             if (target && url) target.value = url;
             delete pendingFiles[key];
             if (previewUrls[key]) {

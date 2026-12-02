@@ -21,9 +21,9 @@ class DatabaseSeeder extends Seeder
         $admin = User::query()->updateOrCreate(
             ['username' => 'admin'],
             [
-                'name' => 'Quản trị viên',
-                'email' => 'admin@txng.local',
-                'phone' => '02773851000',
+                'name' => 'Lâm Huệ Trung',
+                'email' => 'lamhuetrung',
+                'phone' => '0763849007',
                 'password' => 'Admin@123456',
                 'is_active' => true,
                 'locale' => 'vi',

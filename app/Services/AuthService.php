@@ -2,12 +2,15 @@
 
 namespace App\Services;
 
+use App\Mail\PasswordOtpMail;
 use App\Models\PasswordOtp;
 use App\Models\SystemConfig;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 
 class AuthService
@@ -85,28 +88,45 @@ class AuthService
 
     public function sendPasswordOtp(Request $request, string $email): array
     {
-        $user = User::query()->select(['id', 'email', 'username'])->where('email', $email)->first();
+        $user = User::query()->select(['id', 'name', 'email', 'username'])->where('email', $email)->first();
 
         if (! $user) {
             throw ValidationException::withMessages(['email' => ['Không tìm thấy tài khoản với email này.']]);
         }
 
         $otp = (string) random_int(100000, 999999);
+        $expiresMinutes = 10;
 
         PasswordOtp::query()->where('email', $email)->whereNull('used_at')->delete();
         PasswordOtp::query()->create([
             'email' => $email,
             'otp_hash' => Hash::make($otp),
-            'expires_at' => now()->addMinutes(10),
+            'expires_at' => now()->addMinutes($expiresMinutes),
             'ip_address' => $request->ip(),
         ]);
 
+        try {
+            Mail::to($user->email)->send(new PasswordOtpMail(
+                $otp,
+                $user->name ?: $user->username,
+                $expiresMinutes
+            ));
+        } catch (\Throwable $e) {
+            Log::error('Gửi email OTP thất bại', [
+                'email' => $user->email,
+                'error' => $e->getMessage(),
+            ]);
+
+            throw ValidationException::withMessages([
+                'email' => ['Không thể gửi email OTP. Vui lòng kiểm tra lại cấu hình máy chủ gửi thư (SMTP).'],
+            ]);
+        }
+
         $this->auditLogService->record($request, 'send_otp', 'auth', User::class, $user->id);
 
-        // Trong môi trường local trả về debug_otp để dễ kiểm thử; production gửi qua Mail/SMS Queue.
         return [
-            'message' => 'Mã OTP đã được tạo và có hiệu lực trong 10 phút.',
-            'debug_otp' => app()->environment('local') ? $otp : null,
+            'message' => 'Mã OTP đã được gửi tới email của bạn và có hiệu lực trong 10 phút.',
+            'debug_otp' => app()->environment('local') && config('mail.default') === 'log' ? $otp : null,
         ];
     }
 

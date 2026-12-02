@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\MediaFile;
+use App\Models\SystemConfig;
 use App\Services\SecureUploadService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -63,7 +64,14 @@ class UploadController extends Controller
         $media = MediaFile::query()->where('uuid', $uuid)->firstOrFail();
 
         if ($media->visibility === 'private' && ! $request->user()) {
-            return response()->json(['message' => 'Không có quyền truy cập tập tin này.'], 403);
+            $isPublicSystemConfig = SystemConfig::query()
+                ->where('is_public', true)
+                ->where('value', 'like', "%/api/v1/media/{$uuid}%")
+                ->exists();
+
+            if (! $isPublicSystemConfig) {
+                return response()->json(['message' => 'Không có quyền truy cập tập tin này.'], 403);
+            }
         }
 
         if (! Storage::disk($media->disk)->exists($media->path)) {

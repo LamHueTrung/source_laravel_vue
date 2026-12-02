@@ -116,7 +116,7 @@ class RbacSeeder extends Seeder
             ['code' => 'admin'],
             [
                 'name' => 'Quản trị viên',
-                'description' => 'Quản trị vận hành TXNG, tài khoản và phân quyền đơn vị',
+                'description' => 'Quản trị vận hành',
                 'default_route' => '/',
                 'is_system' => true,
                 'is_active' => true,

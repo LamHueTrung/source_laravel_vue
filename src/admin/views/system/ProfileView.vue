@@ -62,14 +62,20 @@
                             </div>
                         </div>
 
-                        <v-form ref="profileFormRef" @submit.prevent="saveProfile">
+                        <v-form ref="profileFormRef" autocomplete="off" @submit.prevent="saveProfile">
                             <v-row class="app-form-grid">
                                 <v-col cols="12" md="6">
                                     <div class="app-field-group">
-                                        <label class="app-field-label">Tên đăng nhập</label>
+                                        <label class="app-field-label">Tên đăng nhập <span class="required-star">*</span></label>
                                         <v-text-field
-                                            :model-value="auth.user?.username"
-                                            disabled
+                                            v-model="profileForm.username"
+                                            name="profile_username"
+                                            autocomplete="off"
+                                            placeholder="Nhập tên đăng nhập"
+                                            :rules="[
+                                                (v) => Boolean(v && String(v).trim()) || 'Vui lòng nhập tên đăng nhập',
+                                                (v) => /^[a-zA-Z0-9_-]+$/.test(String(v || '')) || 'Chỉ gồm chữ, số, dấu gạch ngang (-) và gạch dưới (_)',
+                                            ]"
                                             variant="outlined"
                                             density="comfortable"
                                             hide-details="auto"
@@ -81,6 +87,8 @@
                                         <label class="app-field-label">Họ và tên <span class="required-star">*</span></label>
                                         <v-text-field
                                             v-model="profileForm.name"
+                                            name="profile_name"
+                                            autocomplete="name"
                                             placeholder="Nhập họ và tên"
                                             :rules="[(v) => Boolean(v) || 'Vui lòng nhập họ và tên']"
                                             variant="outlined"
@@ -94,7 +102,9 @@
                                         <label class="app-field-label">Email <span class="required-star">*</span></label>
                                         <v-text-field
                                             v-model="profileForm.email"
+                                            name="profile_email"
                                             type="email"
+                                            autocomplete="off"
                                             placeholder="Nhập email"
                                             :rules="[(v) => Boolean(v) || 'Vui lòng nhập email']"
                                             variant="outlined"
@@ -153,12 +163,15 @@
                                         <label class="app-field-label">Mật khẩu hiện tại <span class="required-star">*</span></label>
                                         <v-text-field
                                             v-model="passwordForm.current_password"
-                                            type="password"
+                                            :type="showCurrentPassword ? 'text' : 'password'"
+                                            :append-inner-icon="showCurrentPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                                            autocomplete="current-password"
                                             placeholder="Nhập mật khẩu hiện tại"
                                             :rules="[(v) => Boolean(v) || 'Vui lòng nhập mật khẩu hiện tại']"
                                             variant="outlined"
                                             density="comfortable"
                                             hide-details="auto"
+                                            @click:append-inner="showCurrentPassword = !showCurrentPassword"
                                         />
                                     </div>
                                 </v-col>
@@ -168,12 +181,15 @@
                                         <label class="app-field-label">Mật khẩu mới <span class="required-star">*</span></label>
                                         <v-text-field
                                             v-model="passwordForm.password"
-                                            type="password"
+                                            :type="showNewPassword ? 'text' : 'password'"
+                                            :append-inner-icon="showNewPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                                            autocomplete="new-password"
                                             placeholder="Tối thiểu 8 ký tự, gồm chữ hoa, thường và số"
                                             :rules="[(v) => (v && v.length >= 8) || 'Mật khẩu tối thiểu 8 ký tự']"
                                             variant="outlined"
                                             density="comfortable"
                                             hide-details="auto"
+                                            @click:append-inner="showNewPassword = !showNewPassword"
                                         />
                                     </div>
                                 </v-col>
@@ -182,12 +198,15 @@
                                         <label class="app-field-label">Xác nhận mật khẩu <span class="required-star">*</span></label>
                                         <v-text-field
                                             v-model="passwordForm.password_confirmation"
-                                            type="password"
+                                            :type="showConfirmPassword ? 'text' : 'password'"
+                                            :append-inner-icon="showConfirmPassword ? 'mdi-eye-off-outline' : 'mdi-eye-outline'"
+                                            autocomplete="new-password"
                                             placeholder="Nhập lại mật khẩu mới"
                                             :rules="[(v) => v === passwordForm.password || 'Mật khẩu xác nhận không khớp']"
                                             variant="outlined"
                                             density="comfortable"
                                             hide-details="auto"
+                                            @click:append-inner="showConfirmPassword = !showConfirmPassword"
                                         />
                                     </div>
                                 </v-col>
@@ -304,7 +323,7 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue';
 import api from '@/plugins/axios';
 import { useAuthStore } from '@/stores/auth';
 import { modal, showRequestError, showSuccess } from '@/utils/swal';
@@ -319,8 +338,12 @@ const pendingAvatarFile = ref(null);
 const avatarPreviewUrl = ref(null);
 const savingProfile = ref(false);
 const savingPassword = ref(false);
+const showCurrentPassword = ref(false);
+const showNewPassword = ref(false);
+const showConfirmPassword = ref(false);
 
 const profileForm = reactive({
+    username: '',
     name: '',
     email: '',
     phone: '',
@@ -436,6 +459,7 @@ function revokePreview() {
 function syncFromStore() {
     const u = auth.user || {};
     Object.assign(profileForm, {
+        username: u.username || '',
         name: u.name || '',
         email: u.email || '',
         phone: u.phone || '',
@@ -513,8 +537,12 @@ async function changePassword() {
     }
 }
 
+watch(() => auth.user, () => {
+    syncFromStore();
+}, { immediate: true });
+
 onMounted(async () => {
-    if (!auth.user) await auth.fetchMe();
+    await auth.fetchMe();
     syncFromStore();
     await loadTwoFaStatus();
 });

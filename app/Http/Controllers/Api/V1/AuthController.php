@@ -33,16 +33,21 @@ class AuthController extends Controller
             (bool) ($validated['remember'] ?? false)
         );
 
-        // Chỉ trả về thông tin tối thiểu cần thiết cho giao diện sau khi đăng nhập
+        // Trả về thông tin cần thiết cho giao diện sau khi đăng nhập
         $minimalUser = [
             'id' => $user['id'] ?? null,
+            'username' => $user['username'] ?? null,
             'name' => $user['name'] ?? null,
+            'email' => $user['email'] ?? null,
+            'phone' => $user['phone'] ?? null,
+            'avatar_url' => $user['avatar_url'] ?? null,
             'locale' => $user['locale'] ?? 'vi',
             'must_change_password' => (bool) ($user['must_change_password'] ?? false),
             'two_factor_enabled' => (bool) ($user['two_factor_enabled'] ?? false),
             'is_super_admin' => (bool) ($user['is_super_admin'] ?? false),
             'is_admin' => (bool) ($user['is_admin'] ?? false),
             'default_route' => $user['default_route'] ?? '/',
+            'roles' => $user['roles'] ?? [],
             'permissions' => $user['permissions'] ?? [],
             'menus' => $user['menus'] ?? [],
         ];
@@ -74,6 +79,9 @@ class AuthController extends Controller
     {
         $validated = $request->validate([
             'email' => ['required', 'email'],
+        ], [
+            'email.required' => 'Vui lòng nhập địa chỉ email.',
+            'email.email' => 'Địa chỉ email không đúng định dạng.',
         ]);
 
         return response()->json($this->authService->sendPasswordOtp($request, $validated['email']));
@@ -85,6 +93,13 @@ class AuthController extends Controller
             'email' => ['required', 'email'],
             'otp' => ['required', 'digits:6'],
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
+        ], [
+            'email.required' => 'Vui lòng nhập địa chỉ email.',
+            'email.email' => 'Địa chỉ email không đúng định dạng.',
+            'otp.required' => 'Vui lòng nhập mã OTP.',
+            'otp.digits' => 'Mã OTP phải gồm đúng 6 chữ số.',
+            'password.required' => 'Vui lòng nhập mật khẩu mới.',
+            'password.confirmed' => 'Mật khẩu xác nhận không khớp.',
         ]);
 
         $this->authService->resetPasswordWithOtp(
@@ -134,6 +149,7 @@ class AuthController extends Controller
     {
         $user = $request->user();
         $validated = $request->validate([
+            'username' => ['required', 'string', 'max:80', 'alpha_dash', 'unique:users,username,'.$user->id],
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email,'.$user->id],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -141,8 +157,9 @@ class AuthController extends Controller
             'locale' => ['nullable', 'in:vi,en'],
         ]);
 
-        $old = $user->only(['name', 'email', 'phone', 'avatar_url', 'locale']);
+        $old = $user->only(['username', 'name', 'email', 'phone', 'avatar_url', 'locale']);
         $user->update([
+            'username' => trim($validated['username']),
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -150,7 +167,7 @@ class AuthController extends Controller
             'locale' => $validated['locale'] ?? $user->locale ?? 'vi',
         ]);
 
-        $this->auditLogService->record($request, 'update_profile', 'auth', $user::class, $user->id, $old, $user->only(['name', 'email', 'phone', 'avatar_url', 'locale']));
+        $this->auditLogService->record($request, 'update_profile', 'auth', $user::class, $user->id, $old, $user->only(['username', 'name', 'email', 'phone', 'avatar_url', 'locale']));
 
         return ApiResponse::success(
             ['user' => $this->authService->formatUserPayload($user->fresh())],
