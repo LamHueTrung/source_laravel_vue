@@ -71,7 +71,9 @@ class AuthService
         ]);
 
         Auth::login($user, $remember);
-        $request->session()->regenerate();
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
 
         $this->auditLogService->recordLogin($request, $user->username, 'success', $user->id);
 
@@ -82,8 +84,10 @@ class AuthService
     {
         $this->auditLogService->record($request, 'logout', 'auth');
         Auth::guard('web')->logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
     }
 
     public function sendPasswordOtp(Request $request, string $email): array
