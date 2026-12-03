@@ -56,6 +56,7 @@
             :visible="detailVisible"
             :title="detailTitle"
             :items="detailItems"
+            :detail="detailObject"
             :active-id="activeFeatureId"
             @update:visible="$emit('update:detailVisible', $event)"
             @select-item="$emit('select-detail-item', $event)"
@@ -169,6 +170,10 @@ export default {
         detailItems: {
             type: Array,
             default: () => [],
+        },
+        detailObject: {
+            type: Object,
+            default: null,
         },
         activeFeatureId: {
             type: [String, Number],

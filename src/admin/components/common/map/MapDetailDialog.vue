@@ -3,9 +3,11 @@
         <v-card v-if="visible" rounded="lg" elevation="6" class="map-detail-dialog" :style="{ width: width }">
             <div class="map-detail-header">
                 <div class="d-flex align-center ga-2 overflow-hidden">
-                    <v-icon icon="mdi-format-list-bulleted-square" size="20" color="primary" />
-                    <span class="text-subtitle-2 font-weight-bold text-truncate">{{ title }}</span>
-                    <v-chip v-if="items.length > 0" size="x-small" color="primary" variant="tonal">
+                    <v-icon :icon="detail ? 'mdi-information-outline' : 'mdi-format-list-bulleted-square'" size="20" color="primary" />
+                    <span class="text-subtitle-2 font-weight-bold text-truncate">
+                        {{ detail ? 'Thông tin chi tiết' : title }}
+                    </span>
+                    <v-chip v-if="!detail && items.length > 0" size="x-small" color="primary" variant="tonal">
                         {{ items.length }}
                     </v-chip>
                 </div>
@@ -21,10 +23,82 @@
             <v-divider />
 
             <div class="map-detail-body">
-                <div v-if="!items || items.length === 0" class="text-center py-8 text-caption text-medium-emphasis">
+                <div v-if="detail" class="d-flex flex-column ga-3 pa-1 flex-grow-1">
+                    <div class="pa-3 rounded-lg bg-grey-lighten-5 border">
+                        <div class="text-subtitle-1 font-weight-bold lh-sm">{{ detail.title }}</div>
+                        <div class="d-flex flex-wrap align-center ga-2 mt-2">
+                            <v-chip
+                                v-if="detail.subtitle"
+                                size="small"
+                                variant="flat"
+                                :style="detail.badgeColor ? { backgroundColor: detail.badgeColor + '1F', color: detail.badgeColor } : undefined"
+                                :color="detail.badgeColor ? undefined : 'primary'"
+                            >
+                                {{ detail.subtitle }}
+                            </v-chip>
+                            <span v-if="detail.coordText" class="text-caption text-medium-emphasis d-flex align-center ga-1">
+                                <v-icon icon="mdi-crosshairs-gps" size="13" />
+                                {{ detail.coordText }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div
+                        v-if="Array.isArray(detail.highlights) && detail.highlights.length > 0"
+                        class="map-detail-metrics"
+                    >
+                        <div
+                            v-for="(metric, mIdx) in detail.highlights"
+                            :key="mIdx"
+                            class="map-detail-metric-card"
+                        >
+                            <div class="d-flex align-center ga-1.5 text-caption text-medium-emphasis">
+                                <v-icon v-if="metric.icon" :icon="metric.icon" size="15" color="primary" />
+                                <span class="text-truncate">{{ metric.label }}</span>
+                            </div>
+                            <div class="text-subtitle-2 font-weight-bold text-high-emphasis mt-1">
+                                {{ metric.value }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div v-if="Array.isArray(detail.details) && detail.details.length > 0" class="rounded-lg border bg-white overflow-hidden">
+                        <div
+                            v-for="(row, idx) in detail.details"
+                            :key="idx"
+                            class="d-flex justify-space-between align-start ga-3 px-3 py-2"
+                            :class="{ 'border-b': idx < detail.details.length - 1 }"
+                        >
+                            <span class="text-caption text-medium-emphasis flex-shrink-0">{{ row.label }}</span>
+                            <span class="text-caption font-weight-medium text-right">{{ row.value }}</span>
+                        </div>
+                    </div>
+
+                    <div v-else-if="detail.description" class="text-body-2 text-medium-emphasis px-1">
+                        {{ detail.description }}
+                    </div>
+
+                    <div v-if="detail.editUrl" class="mt-auto pt-2">
+                        <v-btn
+                            :href="detail.editUrl"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            color="primary"
+                            variant="flat"
+                            block
+                            rounded="lg"
+                            prepend-icon="mdi-open-in-new"
+                        >
+                            Xem & Cập nhật chi tiết
+                        </v-btn>
+                    </div>
+                </div>
+
+                <div v-else-if="!items || items.length === 0" class="text-center py-8 text-caption text-medium-emphasis">
                     Không có đối tượng nào để hiển thị.
                 </div>
 
+                <template v-else>
                 <div
                     v-for="(item, idx) in items"
                     :key="item.id ?? idx"
@@ -57,6 +131,7 @@
                         </div>
                     </div>
                 </div>
+                </template>
             </div>
         </v-card>
     </transition>
@@ -77,6 +152,10 @@ export default {
         items: {
             type: Array,
             default: () => [],
+        },
+        detail: {
+            type: Object,
+            default: null,
         },
         activeId: {
             type: [String, Number],
@@ -155,6 +234,20 @@ export default {
     overflow: hidden;
     line-height: 1.35;
     margin-top: 2px;
+}
+
+.map-detail-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    flex: 0 0 auto;
+}
+
+.map-detail-metric-card {
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 }
 
 .map-detail-slide-enter-active,

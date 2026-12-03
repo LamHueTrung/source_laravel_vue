@@ -2,14 +2,24 @@
 
 use App\Http\Controllers\Api\V1\ActionController;
 use App\Http\Controllers\Api\V1\AuditLogController;
+use App\Http\Controllers\Api\V1\DiaDiemGisController;
 use App\Http\Controllers\Api\V1\DonViHanhChinhController;
+use App\Http\Controllers\Api\V1\MapTileCacheController;
 use App\Http\Controllers\Api\V1\ModuleController;
 use App\Http\Controllers\Api\V1\RoleController;
 use App\Http\Controllers\Api\V1\SecurityController;
+use App\Http\Controllers\Api\V1\SongKenhRachController;
 use App\Http\Controllers\Api\V1\SystemConfigController;
 use App\Http\Controllers\Api\V1\UploadController;
 use App\Http\Controllers\Api\V1\UserController;
+use App\Http\Controllers\Api\V1\VungDuaController;
 use Illuminate\Support\Facades\Route;
+
+// Tile ảnh PNG 256x256 cho lớp bản đồ Sông, Kênh rạch & Vùng dừa (cache trình duyệt)
+Route::get('/song-kenh-rach/tiles/{group}/{z}/{x}/{y}.png', [SongKenhRachController::class, 'tile'])
+    ->where(['group' => 'all|song|kenh-rach', 'z' => '[0-9]+', 'x' => '[0-9]+', 'y' => '[0-9]+']);
+Route::get('/vung-dua/tiles/{group}/{z}/{x}/{y}.png', [VungDuaController::class, 'tile'])
+    ->where(['group' => 'all', 'z' => '[0-9]+', 'x' => '[0-9]+', 'y' => '[0-9]+']);
 
 Route::middleware(['auth:sanctum', 'session.timeout'])->group(function (): void {
     // Quản lý tài khoản
@@ -67,6 +77,36 @@ Route::middleware(['auth:sanctum', 'session.timeout'])->group(function (): void 
     Route::post('/don-vi-hanh-chinh', [DonViHanhChinhController::class, 'store'])->middleware('permission:don_vi_hanh_chinh.create');
     Route::put('/don-vi-hanh-chinh/{id}', [DonViHanhChinhController::class, 'update'])->middleware('permission:don_vi_hanh_chinh.update');
     Route::delete('/don-vi-hanh-chinh/{id}', [DonViHanhChinhController::class, 'destroy'])->middleware('permission:don_vi_hanh_chinh.delete');
+
+    // Quản lý Sông, Kênh rạch (có Polygon GIS)
+    Route::get('/song-kenh-rach', [SongKenhRachController::class, 'index'])->middleware('permission:song_kenh_rach.view');
+    Route::get('/song-kenh-rach/map-layer', [SongKenhRachController::class, 'mapLayer'])->middleware('permission:song_kenh_rach.view');
+    Route::get('/song-kenh-rach/identify', [SongKenhRachController::class, 'identify'])->middleware('permission:song_kenh_rach.view');
+    Route::get('/song-kenh-rach/{id}', [SongKenhRachController::class, 'show'])->middleware('permission:song_kenh_rach.view|song_kenh_rach.update');
+    Route::post('/song-kenh-rach', [SongKenhRachController::class, 'store'])->middleware('permission:song_kenh_rach.create');
+    Route::put('/song-kenh-rach/{id}', [SongKenhRachController::class, 'update'])->middleware('permission:song_kenh_rach.update');
+    Route::delete('/song-kenh-rach/{id}', [SongKenhRachController::class, 'destroy'])->middleware('permission:song_kenh_rach.delete');
+
+    // Quản lý Cache Tile bản đồ
+    Route::get('/map-tile-cache', [MapTileCacheController::class, 'index'])->middleware('permission:map_tile_cache.view');
+    Route::post('/map-tile-cache/precache', [MapTileCacheController::class, 'precache'])->middleware('permission:map_tile_cache.update');
+    Route::delete('/map-tile-cache/{layerKey}', [MapTileCacheController::class, 'destroy'])->middleware('permission:map_tile_cache.delete');
+
+    // Quản lý Vùng dừa (có Polygon GIS)
+    Route::get('/vung-dua', [VungDuaController::class, 'index'])->middleware('permission:vung_dua.view');
+    Route::get('/vung-dua/identify', [VungDuaController::class, 'identify'])->middleware('permission:vung_dua.view');
+    Route::get('/vung-dua/{id}', [VungDuaController::class, 'show'])->middleware('permission:vung_dua.view|vung_dua.update');
+    Route::post('/vung-dua', [VungDuaController::class, 'store'])->middleware('permission:vung_dua.create');
+    Route::put('/vung-dua/{id}', [VungDuaController::class, 'update'])->middleware('permission:vung_dua.update');
+    Route::delete('/vung-dua/{id}', [VungDuaController::class, 'destroy'])->middleware('permission:vung_dua.delete');
+
+    // Quản lý Địa điểm & Đo đạc GIS
+    Route::get('/dia-diem-gis', [DiaDiemGisController::class, 'index'])->middleware('permission:dia_diem_gis.view');
+    Route::get('/dia-diem-gis/map-layer', [DiaDiemGisController::class, 'mapLayer'])->middleware('permission:dia_diem_gis.view');
+    Route::get('/dia-diem-gis/{id}', [DiaDiemGisController::class, 'show'])->middleware('permission:dia_diem_gis.view|dia_diem_gis.update');
+    Route::post('/dia-diem-gis', [DiaDiemGisController::class, 'store'])->middleware('permission:dia_diem_gis.create');
+    Route::put('/dia-diem-gis/{id}', [DiaDiemGisController::class, 'update'])->middleware('permission:dia_diem_gis.update');
+    Route::delete('/dia-diem-gis/{id}', [DiaDiemGisController::class, 'destroy'])->middleware('permission:dia_diem_gis.delete');
 
     // Upload an toàn (File & Image)
     Route::post('/uploads/file', [UploadController::class, 'uploadFile']);

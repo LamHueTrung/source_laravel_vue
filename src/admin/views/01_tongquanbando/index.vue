@@ -18,6 +18,7 @@
             :detail-visible="detailVisible"
             :detail-title="detailTitle"
             :detail-items="filteredDetailItems"
+            :detail-object="detailObject"
             :active-feature-id="activeFeatureId"
             :admin-units="adminUnits"
             :selected-admin-code="selectedAdminCode"

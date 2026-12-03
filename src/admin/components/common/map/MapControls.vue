@@ -52,7 +52,7 @@
                         class="mb-2"
                         @update:model-value="$emit('update:baseLayer', $event)"
                     >
-                        <v-radio label="Hành chính (Vietmap)" value="vietmap" color="primary" />
+                        <v-radio label="Hành chính" value="vietmap" color="primary" />
                         <v-radio label="Vệ tinh" value="satellite" color="primary" />
                     </v-radio-group>
 
