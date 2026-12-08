@@ -38,6 +38,7 @@ class DiaDiemGisService
                 'trang_thai',
                 'geometry_type',
                 'toado',
+                'hinh_anh',
                 'created_at',
                 'updated_at',
                 DB::raw("CASE WHEN polygon IS NOT NULL AND polygon <> '' THEN 1 ELSE 0 END AS has_polygon"),
@@ -72,6 +73,7 @@ class DiaDiemGisService
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
             ])
             ->where('hien_thi_ban_do', true)
             ->where('trang_thai', 'active')
@@ -100,6 +102,7 @@ class DiaDiemGisService
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
                 'created_at',
                 'updated_at',
             ])
@@ -206,6 +209,11 @@ class DiaDiemGisService
             'polygon' => ['nullable'],
             'toado' => ['nullable', 'string', 'max:255'],
             'ghi_chu' => ['nullable', 'string', 'max:2000'],
+            'hinh_anh' => ['nullable', 'array', 'max:5'],
+            'hinh_anh.*.uuid' => ['required', 'string', 'max:100'],
+            'hinh_anh.*.url' => ['required', 'string', 'max:1000'],
+            'hinh_anh.*.thumb' => ['nullable', 'string', 'max:5000'],
+            'hinh_anh.*.name' => ['nullable', 'string', 'max:255'],
         ]);
     }
 

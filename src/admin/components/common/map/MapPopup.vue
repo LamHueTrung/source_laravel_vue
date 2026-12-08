@@ -11,14 +11,23 @@
             <v-divider />
 
             <div class="map-popup-body">
-                <v-img
-                    v-if="data.image"
-                    :src="data.image"
-                    height="100"
-                    cover
-                    rounded="md"
-                    class="mb-2 bg-grey-lighten-3"
-                />
+                <div v-if="coverImage" class="map-popup-image-wrap mb-2">
+                    <ProgressiveImage
+                        :src="coverImage"
+                        :thumb="coverThumb"
+                        :alt="data.title || 'image'"
+                        :height="110"
+                        rounded="6px"
+                    />
+                    <v-chip
+                        v-if="extraImagesCount > 0"
+                        size="x-small"
+                        color="rgba(15, 23, 42, 0.78)"
+                        class="map-popup-image-badge text-white"
+                    >
+                        +{{ extraImagesCount }} ảnh
+                    </v-chip>
+                </div>
                 <div v-if="data.subtitle" class="text-caption text-primary font-weight-medium mb-1">
                     {{ data.subtitle }}
                 </div>
@@ -47,8 +56,13 @@
 </template>
 
 <script>
+import ProgressiveImage from '@/components/common/ProgressiveImage.vue';
+
 export default {
     name: 'MapPopup',
+    components: {
+        ProgressiveImage,
+    },
     props: {
         data: {
             type: Object,
@@ -56,6 +70,26 @@ export default {
         },
     },
     emits: ['close', 'view-more'],
+    computed: {
+        coverImage() {
+            if (!this.data) return '';
+            if (this.data.image) return this.data.image;
+            if (Array.isArray(this.data.images) && this.data.images.length > 0) {
+                const first = this.data.images[0];
+                return typeof first === 'string' ? first : (first?.url || '');
+            }
+            return '';
+        },
+        coverThumb() {
+            if (!this.data || !Array.isArray(this.data.images) || this.data.images.length === 0) return '';
+            const first = this.data.images[0];
+            return typeof first === 'object' && first?.thumb ? first.thumb : '';
+        },
+        extraImagesCount() {
+            if (!this.data || !Array.isArray(this.data.images)) return 0;
+            return Math.max(0, this.data.images.length - 1);
+        },
+    },
     methods: {
         getElement() {
             return this.$refs.popupEl;
@@ -98,6 +132,17 @@ export default {
 
 .map-popup-body {
     padding: 8px 10px;
+}
+
+.map-popup-image-wrap {
+    position: relative;
+}
+
+.map-popup-image-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    font-size: 10px !important;
 }
 
 .map-popup-desc {

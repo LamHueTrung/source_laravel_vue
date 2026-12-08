@@ -87,6 +87,18 @@ class VungDuaController extends Controller
         }
     }
 
+    public function extent(Request $request): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->service->getDataExtent(),
+            ]);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
     public function show(Request $request, int $id): JsonResponse
     {
         try {
@@ -114,6 +126,7 @@ class VungDuaController extends Controller
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
             ]);
 
             $result = $this->service->create($payload, $request->user()?->id);
@@ -141,6 +154,7 @@ class VungDuaController extends Controller
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
             ]);
 
             $result = $this->service->update($id, $payload, $request->user()?->id);

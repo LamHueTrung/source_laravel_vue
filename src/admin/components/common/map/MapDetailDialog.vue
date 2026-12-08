@@ -62,6 +62,28 @@
                         </div>
                     </div>
 
+                    <div v-if="detailImages.length > 0" class="rounded-lg border bg-white pa-2">
+                        <div class="text-caption font-weight-medium text-medium-emphasis mb-2 d-flex align-center ga-1">
+                            <v-icon icon="mdi-image-multiple-outline" size="14" color="primary" />
+                            Hình ảnh ({{ detailImages.length }})
+                        </div>
+                        <div class="map-detail-gallery">
+                            <div
+                                v-for="(img, imgIdx) in detailImages"
+                                :key="img.uuid || img.url || imgIdx"
+                                class="map-detail-gallery-item"
+                                @click="openLightbox(imgIdx)"
+                            >
+                                <ProgressiveImage
+                                    :src="img.url"
+                                    :thumb="img.thumb || ''"
+                                    :alt="img.name || 'image'"
+                                    fit="cover"
+                                />
+                            </div>
+                        </div>
+                    </div>
+
                     <div v-if="Array.isArray(detail.details) && detail.details.length > 0" class="rounded-lg border bg-white overflow-hidden">
                         <div
                             v-for="(row, idx) in detail.details"
@@ -135,11 +157,65 @@
             </div>
         </v-card>
     </transition>
+
+    <v-dialog v-model="lightboxOpen" max-width="860">
+        <v-card v-if="activeLightboxImage" rounded="lg">
+            <div class="d-flex align-center justify-space-between px-4 py-2 border-b" style="background: #ffffff; color: #0f172a">
+                <span class="text-body-2 font-weight-medium text-truncate" style="color: #0f172a">
+                    {{ activeLightboxImage.name || `Ảnh ${lightboxIndex + 1}/${detailImages.length}` }}
+                </span>
+                <v-btn
+                    icon="mdi-close"
+                    size="small"
+                    variant="tonal"
+                    color="grey-darken-4"
+                    style="color: #0f172a !important"
+                    @click="lightboxOpen = false"
+                />
+            </div>
+            <div class="position-relative d-flex align-center justify-center pa-3" style="min-height: 360px; max-height: 75vh;">
+                <v-btn
+                    v-if="detailImages.length > 1"
+                    icon="mdi-chevron-left"
+                    size="small"
+                    variant="flat"
+                    color="rgba(255,255,255,0.2)"
+                    class="position-absolute text-white"
+                    style="left: 12px; z-index: 2"
+                    @click="stepLightbox(-1)"
+                />
+                <ProgressiveImage
+                    :src="activeLightboxImage.url"
+                    :thumb="activeLightboxImage.thumb || ''"
+                    :alt="activeLightboxImage.name || 'image'"
+                    fit="contain"
+                    height="70vh"
+                    rounded="6px"
+                    style="background: #0f172a"
+                />
+                <v-btn
+                    v-if="detailImages.length > 1"
+                    icon="mdi-chevron-right"
+                    size="small"
+                    variant="flat"
+                    color="rgba(255,255,255,0.2)"
+                    class="position-absolute text-white"
+                    style="right: 12px; z-index: 2"
+                    @click="stepLightbox(1)"
+                />
+            </div>
+        </v-card>
+    </v-dialog>
 </template>
 
 <script>
+import ProgressiveImage from '@/components/common/ProgressiveImage.vue';
+
 export default {
     name: 'MapDetailDialog',
+    components: {
+        ProgressiveImage,
+    },
     props: {
         visible: {
             type: Boolean,
@@ -167,6 +243,45 @@ export default {
         },
     },
     emits: ['update:visible', 'select-item', 'close'],
+    data() {
+        return {
+            lightboxOpen: false,
+            lightboxIndex: 0,
+        };
+    },
+    computed: {
+        detailImages() {
+            if (!this.detail) return [];
+            const list = [];
+            if (Array.isArray(this.detail.images)) {
+                this.detail.images.forEach((item) => {
+                    if (typeof item === 'string' && item) {
+                        list.push({ url: item, name: '' });
+                    } else if (item && item.url) {
+                        list.push(item);
+                    }
+                });
+            }
+            if (list.length === 0 && this.detail.image) {
+                list.push({ url: this.detail.image, name: this.detail.title || '' });
+            }
+            return list;
+        },
+        activeLightboxImage() {
+            return this.detailImages[this.lightboxIndex] || null;
+        },
+    },
+    methods: {
+        openLightbox(index) {
+            this.lightboxIndex = index;
+            this.lightboxOpen = true;
+        },
+        stepLightbox(delta) {
+            const total = this.detailImages.length;
+            if (total <= 1) return;
+            this.lightboxIndex = (this.lightboxIndex + delta + total) % total;
+        },
+    },
 };
 </script>
 
@@ -234,6 +349,27 @@ export default {
     overflow: hidden;
     line-height: 1.35;
     margin-top: 2px;
+}
+
+.map-detail-gallery {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+}
+
+.map-detail-gallery-item {
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    cursor: pointer;
+    border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+.map-detail-gallery-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
 }
 
 .map-detail-metrics {

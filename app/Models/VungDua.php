@@ -21,6 +21,7 @@ class VungDua extends Model
         'toado',
         'source_properties',
         'ghi_chu',
+        'hinh_anh',
         'created_by',
         'updated_by',
     ];
@@ -28,5 +29,6 @@ class VungDua extends Model
     protected $casts = [
         'dien_tich_ha' => 'float',
         'source_properties' => 'array',
+        'hinh_anh' => 'array',
     ];
 }

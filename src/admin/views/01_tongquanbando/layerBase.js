@@ -1,3 +1,4 @@
+import { createEmpty, extend, isEmpty } from 'ol/extent';
 import mapBaseMixin from '@/components/common/map/mapBaseMixin';
 import layerSongKenhMixin, { SONG_KENH_DATA_LAYERS, SONG_KENH_LEGEND_ITEMS } from './layerSongKenh';
 import layerVungDuaMixin, { VUNG_DUA_DATA_LAYERS, VUNG_DUA_LEGEND_ITEMS } from './layerVungDua';
@@ -87,13 +88,101 @@ export default {
             } else if (key === 'ward-boundary' && this._wardBoundaryLayer) {
                 this._wardBoundaryLayer.setVisible(visible);
             } else if (this.toggleSongKenhLayer(key, visible)) {
+                this.focusCenterData();
                 return;
             } else if (this.toggleVungDuaLayer(key, visible)) {
+                if (!visible || this._vungDuaExtentLoaded) {
+                    this.focusCenterData();
+                }
                 return;
             } else if (this.toggleDiaDiemLayer(key, visible)) {
+                if (!visible || this._diaDiemLoaded) {
+                    this.focusCenterData();
+                }
                 return;
             } else if (key === 'interactive-objects' && this._featureLayer) {
                 this._featureLayer.setVisible(visible);
+                this.focusCenterData();
+            }
+        },
+
+        resetZoomCenter() {
+            this.focusCenterData();
+        },
+
+        /**
+         * Focus vào tâm dữ liệu của tất cả lớp dữ liệu đang bật (trừ lớp ranh giới).
+         * - Nếu đang lọc theo ranh giới (selectedAdminCode) -> focus vào ranh giới được lọc.
+         * - Nếu không có lớp dữ liệu nào đang bật -> fallback về lớp ranh giới đang bật.
+         */
+        focusCenterData({ preferBoundary = false } = {}) {
+            if (!this._olMap) return;
+            const view = this._olMap.getView();
+            if (!view) return;
+
+            const fitOptions = {
+                padding: [48, 48, 48, 48],
+                duration: 450,
+                maxZoom: 16,
+            };
+
+            const getBoundaryExtent = () => {
+                if (this._activeWardFeature && this._activeWardFeature.getGeometry()) {
+                    return this._activeWardFeature.getGeometry().getExtent();
+                }
+                const ext = createEmpty();
+                if (this._wardBoundaryLayer?.getVisible() && this._wardBoundarySource?.getFeatures().length) {
+                    extend(ext, this._wardBoundarySource.getExtent());
+                }
+                if (this._provinceBoundaryLayer?.getVisible() && this._provinceBoundarySource?.getFeatures().length) {
+                    extend(ext, this._provinceBoundarySource.getExtent());
+                }
+                return ext;
+            };
+
+            // 1. Chỉ focus ranh giới khi đang lọc theo ranh giới
+            if (preferBoundary || this.selectedAdminCode) {
+                const boundaryExt = getBoundaryExtent();
+                if (!isEmpty(boundaryExt)) {
+                    view.fit(boundaryExt, fitOptions);
+                    return;
+                }
+            }
+
+            // 2. Gom extent của tất cả lớp dữ liệu đang bật (trừ lớp ranh giới)
+            const dataExtent = createEmpty();
+            let hasVisibleTileDataLayer = false;
+
+            if (this._diaDiemLayer?.getVisible() && this._diaDiemSource?.getFeatures().length) {
+                extend(dataExtent, this._diaDiemSource.getExtent());
+            }
+            if (this._featureLayer?.getVisible() && this._featureSource?.getFeatures().length) {
+                extend(dataExtent, this._featureSource.getExtent());
+            }
+            if (this._vungDuaLayer?.getVisible() && Array.isArray(this._vungDuaExtent)) {
+                extend(dataExtent, this._vungDuaExtent);
+            }
+            if (this._songKenhLayer?.getVisible()) {
+                hasVisibleTileDataLayer = true;
+            }
+
+            if (!isEmpty(dataExtent)) {
+                view.fit(dataExtent, fitOptions);
+                return;
+            }
+
+            // 3. Nếu lớp tile dữ liệu (Vùng dừa / Sông kênh) đang bật hoặc không có lớp dữ liệu nào -> fallback ranh giới
+            if (hasVisibleTileDataLayer || true) {
+                const fallbackExt = getBoundaryExtent();
+                if (!isEmpty(fallbackExt)) {
+                    view.fit(fallbackExt, fitOptions);
+                    return;
+                }
+            }
+
+            // Fallback cuối: về tọa độ mặc định của bản đồ
+            if (typeof mapBaseMixin.methods?.resetZoomCenter === 'function') {
+                mapBaseMixin.methods.resetZoomCenter.call(this);
             }
         },
 

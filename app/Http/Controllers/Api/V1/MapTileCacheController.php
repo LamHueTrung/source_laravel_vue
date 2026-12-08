@@ -41,10 +41,39 @@ class MapTileCacheController extends Controller
                 'clear' => ['nullable', 'boolean'],
             ]);
 
-            $result = $this->service->precacheLayer($validated['layer'], $validated);
+            $result = $this->service->dispatchBackgroundPrecache($validated['layer'], $validated);
             if ($result['success']) {
                 $this->auditLog->record($request, 'update', 'map_tile_cache', 'tile_cache', null, null, $validated);
             }
+
+            $statusCode = $result['success'] ? 202 : (($result['already_running'] ?? false) ? 409 : 422);
+
+            return response()->json($result, $statusCode);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
+    public function status(Request $request): JsonResponse
+    {
+        try {
+            return response()->json([
+                'success' => true,
+                'data' => $this->service->getAllPrecacheStatuses(),
+            ]);
+        } catch (Throwable $e) {
+            return $this->errorLog->handleApiException($e, $request);
+        }
+    }
+
+    public function cancel(Request $request): JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'layer' => ['required', 'string', 'max:100'],
+            ]);
+
+            $result = $this->service->cancelPrecache($validated['layer']);
 
             return response()->json($result, $result['success'] ? 200 : 422);
         } catch (Throwable $e) {

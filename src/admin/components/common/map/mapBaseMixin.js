@@ -26,7 +26,6 @@ const STYLES = {
         stroke: new Stroke({
             color: '#DC2626',
             width: 2.5,
-            lineDash: [8, 4],
         }),
     }),
     wardBoundary: new Style({

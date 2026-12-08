@@ -15,6 +15,15 @@
                 :fields="generalFields"
                 :errors="errors"
             />
+            <div class="mt-4">
+                <MediaImageGalleryInput
+                    v-model="form.hinh_anh"
+                    label="Hình ảnh địa điểm"
+                    :max-files="5"
+                    module-code="dia_diem_gis"
+                    :disabled="!canSave"
+                />
+            </div>
         </template>
 
         <template #tab-location>
@@ -48,6 +57,7 @@ import BaseDynamicForm from '@/components/common/BaseDynamicForm.vue';
 import DynamicFormSection from '@/components/common/DynamicFormSection.vue';
 import layoutThongTinViTri from '@/components/inputs/layoutThongTinViTri.vue';
 import GisMeasurePanel from '@/components/map/GisMeasurePanel.vue';
+import MediaImageGalleryInput from '@/components/inputs/MediaImageGalleryInput.vue';
 import { showRequestError, showSuccess } from '@/utils/swal';
 
 const route = useRoute();
@@ -71,7 +81,7 @@ const tabs = [
     { key: 'location', label: 'Bản đồ, GPS & Đo đạc', icon: 'mdi-ruler-square-compass' },
 ];
 
-const form = reactive({
+const form = ref({
     ma_dia_diem: '',
     ten_dia_diem: '',
     loai_dia_diem: 'dia_diem',
@@ -83,20 +93,24 @@ const form = reactive({
     hien_thi_ban_do: true,
     trang_thai: 'active',
     ghi_chu: '',
+    hinh_anh: [],
     lat: null,
     lng: null,
     geojson: null,
 });
 
 const generalFields = computed(() => [
-    { name: 'ma_dia_diem', label: 'Mã địa điểm *', type: 'text', cols: 4, required: true },
-    { name: 'ten_dia_diem', label: 'Tên địa điểm / khu vực *', type: 'text', cols: 8, required: true },
+    { model: 'ma_dia_diem', label: 'Mã địa điểm', type: 'text', md: 4, required: true },
+    { model: 'ten_dia_diem', label: 'Tên địa điểm / khu vực', type: 'text', md: 8, required: true },
     {
-        name: 'loai_dia_diem',
-        label: 'Loại địa điểm *',
+        model: 'loai_dia_diem',
+        label: 'Loại địa điểm',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Nhà ở / Công trình', value: 'nha' },
             { title: 'Vườn / Đất canh tác', value: 'vuon' },
             { title: 'Khu vực', value: 'khu_vuc' },
@@ -105,31 +119,36 @@ const generalFields = computed(() => [
             { title: 'Khác', value: 'khac' },
         ],
     },
-    { name: 'mau_sac', label: 'Màu hiển thị (#HEX)', type: 'text', cols: 4 },
+    { model: 'mau_sac', label: 'Màu hiển thị (#HEX)', type: 'text', md: 4 },
     {
-        name: 'trang_thai',
-        label: 'Trạng thái *',
+        model: 'trang_thai',
+        label: 'Trạng thái',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Đang hoạt động', value: 'active' },
             { title: 'Tạm ngưng', value: 'inactive' },
         ],
     },
-    { name: 'dien_tich_m2', label: 'Diện tích (m² — tự tính từ Polygon)', type: 'number', cols: 4 },
-    { name: 'chu_vi_m', label: 'Chu vi (m — tự tính từ Polygon)', type: 'number', cols: 4 },
+    { model: 'dien_tich_m2', label: 'Diện tích (m² — tự tính từ Polygon)', type: 'number', md: 4 },
+    { model: 'chu_vi_m', label: 'Chu vi (m — tự tính từ Polygon)', type: 'number', md: 4 },
     {
-        name: 'hien_thi_ban_do',
+        model: 'hien_thi_ban_do',
         label: 'Hiển thị trên bản đồ tổng quan',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Có hiển thị', value: true },
             { title: 'Ẩn', value: false },
         ],
     },
-    { name: 'dia_chi', label: 'Địa chỉ', type: 'text', cols: 12 },
-    { name: 'ghi_chu', label: 'Ghi chú', type: 'textarea', cols: 12 },
+    { model: 'dia_chi', label: 'Địa chỉ', type: 'text', md: 12 },
+    { model: 'ghi_chu', label: 'Ghi chú', type: 'textarea', md: 12 },
 ]);
 
 const goBack = () => router.push({ name: 'dia-diem-gis' });
@@ -139,20 +158,23 @@ const loadDetail = async () => {
     try {
         const { data } = await api.get(`/dia-diem-gis/${recordId.value}`);
         const item = data.data || {};
-        form.ma_dia_diem = item.ma_dia_diem || '';
-        form.ten_dia_diem = item.ten_dia_diem || '';
-        form.loai_dia_diem = item.loai_dia_diem || 'dia_diem';
-        form.mau_sac = item.mau_sac || '#2563EB';
-        form.dia_chi = item.dia_chi || '';
-        form.province_code = item.province_code || '86';
-        form.dien_tich_m2 = item.dien_tich_m2 ?? null;
-        form.chu_vi_m = item.chu_vi_m ?? null;
-        form.hien_thi_ban_do = item.hien_thi_ban_do !== false;
-        form.trang_thai = item.trang_thai || 'active';
-        form.ghi_chu = item.ghi_chu || '';
-        form.lat = item.lat ?? null;
-        form.lng = item.lng ?? null;
-        form.geojson = item.polygon || null;
+        form.value = {
+            ma_dia_diem: item.ma_dia_diem || '',
+            ten_dia_diem: item.ten_dia_diem || '',
+            loai_dia_diem: item.loai_dia_diem || 'dia_diem',
+            mau_sac: item.mau_sac || '#2563EB',
+            dia_chi: item.dia_chi || '',
+            province_code: item.province_code || '86',
+            dien_tich_m2: item.dien_tich_m2 ?? null,
+            chu_vi_m: item.chu_vi_m ?? null,
+            hien_thi_ban_do: item.hien_thi_ban_do !== false,
+            trang_thai: item.trang_thai || 'active',
+            ghi_chu: item.ghi_chu || '',
+            hinh_anh: Array.isArray(item.hinh_anh) ? item.hinh_anh : [],
+            lat: item.lat ?? null,
+            lng: item.lng ?? null,
+            geojson: item.polygon || null,
+        };
     } catch (error) {
         showRequestError(error, 'Không thể tải chi tiết địa điểm.');
     }
@@ -162,24 +184,26 @@ const submitForm = async () => {
     Object.keys(errors).forEach((k) => delete errors[k]);
     loadingSave.value = true;
 
-    const toado = form.lat !== null && form.lng !== null && form.lat !== '' && form.lng !== ''
-        ? `${form.lat},${form.lng}`
+    const f = form.value;
+    const toado = f.lat !== null && f.lng !== null && f.lat !== '' && f.lng !== ''
+        ? `${f.lat},${f.lng}`
         : null;
 
     const payload = {
-        ma_dia_diem: form.ma_dia_diem,
-        ten_dia_diem: form.ten_dia_diem,
-        loai_dia_diem: form.loai_dia_diem,
-        mau_sac: form.mau_sac || '#2563EB',
-        dia_chi: form.dia_chi || null,
-        province_code: form.province_code || null,
-        dien_tich_m2: form.dien_tich_m2 !== '' ? form.dien_tich_m2 : null,
-        chu_vi_m: form.chu_vi_m !== '' ? form.chu_vi_m : null,
-        hien_thi_ban_do: Boolean(form.hien_thi_ban_do),
-        trang_thai: form.trang_thai,
-        ghi_chu: form.ghi_chu || null,
+        ma_dia_diem: f.ma_dia_diem,
+        ten_dia_diem: f.ten_dia_diem,
+        loai_dia_diem: f.loai_dia_diem,
+        mau_sac: f.mau_sac || '#2563EB',
+        dia_chi: f.dia_chi || null,
+        province_code: f.province_code || null,
+        dien_tich_m2: f.dien_tich_m2 !== '' ? f.dien_tich_m2 : null,
+        chu_vi_m: f.chu_vi_m !== '' ? f.chu_vi_m : null,
+        hien_thi_ban_do: Boolean(f.hien_thi_ban_do),
+        trang_thai: f.trang_thai,
+        ghi_chu: f.ghi_chu || null,
+        hinh_anh: Array.isArray(f.hinh_anh) ? f.hinh_anh : [],
         toado,
-        polygon: form.geojson || null,
+        polygon: f.geojson || null,
     };
 
     try {

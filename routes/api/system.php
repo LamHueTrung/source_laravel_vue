@@ -62,6 +62,10 @@ Route::middleware(['auth:sanctum', 'session.timeout'])->group(function (): void 
     Route::get('/security/summary', [SecurityController::class, 'summary'])->middleware('permission:security.view');
     Route::get('/security/audit-logs', [SecurityController::class, 'auditLogs'])->middleware('permission:security.view');
     Route::get('/security/login-logs', [SecurityController::class, 'loginLogs'])->middleware('permission:security.view');
+    Route::get('/security/supabase-status', [SecurityController::class, 'supabaseStatus'])->middleware('permission:security.view');
+    Route::get('/security/supabase-logs', [SecurityController::class, 'supabaseLogs'])->middleware('permission:security.view');
+    Route::delete('/security/supabase-logs/{uuid}', [SecurityController::class, 'deleteSupabaseMedia'])->middleware('permission:security.view');
+    Route::post('/security/supabase-cleanup-temp', [SecurityController::class, 'cleanupSupabaseTemp'])->middleware('permission:security.view');
 
     // Nhật ký thao tác (Audit Logs)
     Route::get('/audit-logs', [AuditLogController::class, 'index'])->middleware('permission:audit_logs.view');
@@ -89,11 +93,14 @@ Route::middleware(['auth:sanctum', 'session.timeout'])->group(function (): void 
 
     // Quản lý Cache Tile bản đồ
     Route::get('/map-tile-cache', [MapTileCacheController::class, 'index'])->middleware('permission:map_tile_cache.view');
+    Route::get('/map-tile-cache/status', [MapTileCacheController::class, 'status'])->middleware('permission:map_tile_cache.view');
     Route::post('/map-tile-cache/precache', [MapTileCacheController::class, 'precache'])->middleware('permission:map_tile_cache.update');
+    Route::post('/map-tile-cache/cancel', [MapTileCacheController::class, 'cancel'])->middleware('permission:map_tile_cache.update');
     Route::delete('/map-tile-cache/{layerKey}', [MapTileCacheController::class, 'destroy'])->middleware('permission:map_tile_cache.delete');
 
     // Quản lý Vùng dừa (có Polygon GIS)
     Route::get('/vung-dua', [VungDuaController::class, 'index'])->middleware('permission:vung_dua.view');
+    Route::get('/vung-dua/extent', [VungDuaController::class, 'extent'])->middleware('permission:vung_dua.view');
     Route::get('/vung-dua/identify', [VungDuaController::class, 'identify'])->middleware('permission:vung_dua.view');
     Route::get('/vung-dua/{id}', [VungDuaController::class, 'show'])->middleware('permission:vung_dua.view|vung_dua.update');
     Route::post('/vung-dua', [VungDuaController::class, 'store'])->middleware('permission:vung_dua.create');

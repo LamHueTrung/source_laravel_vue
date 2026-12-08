@@ -41,6 +41,7 @@
             <v-tabs v-model="tab" color="primary" class="border-b px-4">
                 <v-tab value="audit" prepend-icon="mdi-history">Nhật ký thao tác</v-tab>
                 <v-tab value="login" prepend-icon="mdi-shield-account-outline">Nhật ký đăng nhập</v-tab>
+                <v-tab value="supabase" prepend-icon="mdi-database-eye-outline">Log Supabase & Storage</v-tab>
             </v-tabs>
 
             <v-window v-model="tab">
@@ -157,6 +158,176 @@
                         </v-data-table>
                     </div>
                 </v-window-item>
+
+                <!-- Tab 3: Log Supabase & Storage -->
+                <v-window-item value="supabase">
+                    <div class="pa-4">
+                        <v-row class="mb-4">
+                            <v-col cols="12" md="6">
+                                <v-card variant="outlined" rounded="lg" class="pa-4 h-100">
+                                    <div class="d-flex align-center justify-space-between mb-2">
+                                        <div class="text-subtitle-2 font-weight-bold d-flex align-center ga-2">
+                                            <v-icon icon="mdi-harddisk" color="primary" size="small" />
+                                            Dung lượng lưu trữ (Storage Quota)
+                                        </div>
+                                        <v-chip
+                                            size="x-small"
+                                            :color="supabaseStatus.quota.mode === 'cloud' ? 'success' : 'info'"
+                                            variant="tonal"
+                                        >
+                                            {{ supabaseStatus.quota.mode === 'cloud' ? 'Cloud (Production)' : 'Local (Dev)' }}
+                                        </v-chip>
+                                    </div>
+                                    <div class="d-flex align-baseline justify-space-between mb-1">
+                                        <span class="text-h6 font-weight-bold">
+                                            {{ supabaseStatus.quota.used_mb }} MB / {{ supabaseStatus.quota.quota_mb }} MB
+                                        </span>
+                                        <span class="text-caption font-weight-medium">
+                                            {{ supabaseStatus.quota.percent }}%
+                                        </span>
+                                    </div>
+                                    <v-progress-linear
+                                        :model-value="Math.min(supabaseStatus.quota.percent, 100)"
+                                        :color="supabaseStatus.quota.is_full ? 'error' : supabaseStatus.quota.is_warning ? 'warning' : 'primary'"
+                                        height="8"
+                                        rounded
+                                    />
+                                    <div v-if="supabaseStatus.quota.is_full" class="text-caption text-error mt-2">
+                                        Đã chạm giới hạn lưu trữ — hệ thống đang chặn upload mới. Hãy xóa bớt file cũ.
+                                    </div>
+                                    <div v-else-if="supabaseStatus.quota.is_warning" class="text-caption text-warning mt-2">
+                                        Cảnh báo: Dung lượng đã vượt ngưỡng {{ supabaseStatus.quota.warn_percent }}%.
+                                    </div>
+                                </v-card>
+                            </v-col>
+
+                            <v-col cols="12" md="6">
+                                <v-card variant="outlined" rounded="lg" class="pa-4 h-100">
+                                    <div class="d-flex align-center justify-space-between mb-2">
+                                        <div class="text-subtitle-2 font-weight-bold d-flex align-center ga-2">
+                                            <v-icon icon="mdi-database-check-outline" color="primary" size="small" />
+                                            PostgreSQL Supabase (GIS)
+                                        </div>
+                                        <v-chip
+                                            size="x-small"
+                                            :color="supabaseStatus.database.connected ? 'success' : supabaseStatus.database.configured ? 'error' : 'warning'"
+                                            variant="tonal"
+                                        >
+                                            {{ supabaseStatus.database.connected ? 'Đã kết nối' : supabaseStatus.database.configured ? 'Lỗi kết nối' : 'Chưa cấu hình' }}
+                                        </v-chip>
+                                    </div>
+                                    <div class="text-body-2 text-medium-emphasis mb-2">
+                                        {{ supabaseStatus.database.message || '—' }}
+                                    </div>
+                                    <div class="d-flex flex-wrap align-center justify-space-between ga-2">
+                                        <v-chip
+                                            v-if="supabaseStatus.database.connected"
+                                            size="x-small"
+                                            :color="supabaseStatus.database.postgis_enabled ? 'success' : 'warning'"
+                                            variant="tonal"
+                                        >
+                                            PostGIS: {{ supabaseStatus.database.postgis_enabled ? `v${supabaseStatus.database.postgis_version}` : 'Chưa bật' }}
+                                        </v-chip>
+                                        <v-btn
+                                            size="small"
+                                            variant="tonal"
+                                            color="warning"
+                                            prepend-icon="mdi-broom"
+                                            :loading="cleaningTemp"
+                                            @click="cleanupTempMedia"
+                                        >
+                                            Dọn file tạm (temp/)
+                                        </v-btn>
+                                    </div>
+                                </v-card>
+                            </v-col>
+                        </v-row>
+
+                        <div class="d-flex flex-wrap align-center ga-3 mb-4">
+                            <v-text-field
+                                v-model="supabaseFilter.search"
+                                placeholder="Tìm theo tên file, đường dẫn, module..."
+                                prepend-inner-icon="mdi-magnify"
+                                density="compact"
+                                variant="outlined"
+                                hide-details
+                                clearable
+                                style="min-width: 240px; max-width: 320px"
+                                @keyup.enter="loadSupabaseLogs(1)"
+                                @click:clear="loadSupabaseLogs(1)"
+                            />
+                            <v-select
+                                v-model="supabaseFilter.category"
+                                :items="supabaseCategoryOptions"
+                                item-title="title"
+                                item-value="value"
+                                placeholder="Tất cả loại file"
+                                density="compact"
+                                variant="outlined"
+                                hide-details
+                                clearable
+                                style="min-width: 170px; max-width: 200px"
+                                @update:model-value="loadSupabaseLogs(1)"
+                            />
+                            <v-select
+                                v-model="supabaseFilter.visibility"
+                                :items="supabaseVisibilityOptions"
+                                item-title="title"
+                                item-value="value"
+                                placeholder="Tất cả quyền"
+                                density="compact"
+                                variant="outlined"
+                                hide-details
+                                clearable
+                                style="min-width: 170px; max-width: 200px"
+                                @update:model-value="loadSupabaseLogs(1)"
+                            />
+                            <v-btn color="primary" variant="tonal" prepend-icon="mdi-magnify" @click="loadSupabaseLogs(1)">
+                                Tìm kiếm
+                            </v-btn>
+                        </div>
+
+                        <v-data-table
+                            :headers="supabaseHeaders"
+                            :items="supabaseLogs"
+                            :loading="loadingSupabase"
+                            item-value="id"
+                            density="comfortable"
+                        >
+                            <template #item.created_at="{ item }">
+                                {{ formatDateTime(item.created_at) }}
+                            </template>
+                            <template #item.category="{ item }">
+                                <v-chip size="x-small" color="primary" variant="tonal">{{ item.category }}</v-chip>
+                            </template>
+                            <template #item.visibility="{ item }">
+                                <v-chip
+                                    size="x-small"
+                                    :color="item.visibility === 'public' ? 'success' : 'secondary'"
+                                    variant="tonal"
+                                >
+                                    {{ item.visibility }}
+                                </v-chip>
+                            </template>
+                            <template #item.size_bytes="{ item }">
+                                {{ formatBytes(item.size_bytes) }}
+                            </template>
+                            <template #item.uploader="{ item }">
+                                {{ item.uploader?.name || item.uploader?.email || '—' }}
+                            </template>
+                            <template #item.actions="{ item }">
+                                <v-btn
+                                    icon="mdi-delete-outline"
+                                    size="small"
+                                    variant="text"
+                                    color="error"
+                                    title="Xóa file để giải phóng dung lượng"
+                                    @click="deleteSupabaseFile(item)"
+                                />
+                            </template>
+                        </v-data-table>
+                    </div>
+                </v-window-item>
             </v-window>
         </v-card>
 
@@ -229,17 +400,24 @@ import { onMounted, reactive, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import dayjs from 'dayjs';
 import api from '@/plugins/axios';
-import { showRequestError } from '@/utils/swal';
+import { showRequestError, showSuccess } from '@/utils/swal';
 
 const { t } = useI18n();
 const tab = ref('audit');
 const loading = ref(false);
 const loadingAudit = ref(false);
 const loadingLogin = ref(false);
+const loadingSupabase = ref(false);
+const cleaningTemp = ref(false);
 
 const summary = ref({ audit_logs_7d: 0, login_success_7d: 0, login_failed_7d: 0, login_locked_7d: 0 });
 const auditLogs = ref([]);
 const loginLogs = ref([]);
+const supabaseLogs = ref([]);
+const supabaseStatus = ref({
+    quota: { mode: 'local', used_mb: 0, quota_mb: 900, percent: 0, warn_percent: 80, is_warning: false, is_full: false },
+    database: { configured: false, connected: false, postgis_enabled: false, postgis_version: null, message: '' },
+});
 const moduleOptions = ref([
     { title: 'Xác thực (auth)', value: 'auth' },
     { title: 'Quản lý tài khoản (users)', value: 'users' },
@@ -252,6 +430,29 @@ const moduleOptions = ref([
 
 const auditFilter = reactive({ search: '', module: null });
 const loginFilter = reactive({ status: null });
+const supabaseFilter = reactive({ search: '', category: null, visibility: null });
+
+const supabaseCategoryOptions = [
+    { title: 'Hình ảnh (image)', value: 'image' },
+    { title: 'Video (video)', value: 'video' },
+    { title: 'Tài liệu (file)', value: 'file' },
+];
+
+const supabaseVisibilityOptions = [
+    { title: 'Công khai (public)', value: 'public' },
+    { title: 'Nội bộ (private)', value: 'private' },
+];
+
+const supabaseHeaders = [
+    { title: 'Thời gian', key: 'created_at', width: 170 },
+    { title: 'Tên tập tin', key: 'original_name', minWidth: 200 },
+    { title: 'Loại', key: 'category', width: 100 },
+    { title: 'Quyền', key: 'visibility', width: 100 },
+    { title: 'Disk', key: 'disk', width: 120 },
+    { title: 'Dung lượng', key: 'size_bytes', width: 110 },
+    { title: 'Người tải', key: 'uploader', minWidth: 140 },
+    { title: 'Thao tác', key: 'actions', sortable: false, align: 'end', width: 90 },
+];
 
 const detailDialog = ref(false);
 const selectedAudit = ref(null);
@@ -283,6 +484,14 @@ function formatDateTime(val) {
     if (!val) return '—';
     const d = dayjs(val);
     return d.isValid() ? d.format('HH:mm:ss DD/MM/YYYY') : val;
+}
+
+function formatBytes(bytes) {
+    if (!bytes) return '0 B';
+    const k = 1024;
+    const sizes = ['B', 'KB', 'MB', 'GB'];
+    const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), sizes.length - 1);
+    return `${(bytes / Math.pow(k, i)).toFixed(i === 0 ? 0 : 2)} ${sizes[i]}`;
 }
 
 function getModuleLabel(code) {
@@ -354,6 +563,64 @@ async function loadLoginLogs(page = 1) {
     }
 }
 
+async function loadSupabaseStatus() {
+    try {
+        const { data } = await api.get('/security/supabase-status');
+        if (data.data) {
+            supabaseStatus.value = data.data;
+        }
+    } catch {
+        // Giữ trạng thái mặc định nếu lỗi
+    }
+}
+
+async function loadSupabaseLogs(page = 1) {
+    loadingSupabase.value = true;
+    try {
+        const { data } = await api.get('/security/supabase-logs', {
+            params: {
+                page,
+                per_page: 50,
+                category: supabaseFilter.category || undefined,
+                visibility: supabaseFilter.visibility || undefined,
+                search: supabaseFilter.search || undefined,
+            },
+        });
+        supabaseLogs.value = data.data || [];
+    } catch (e) {
+        showRequestError(e, 'Tải dữ liệu thất bại', 'Không thể tải nhật ký Supabase & Storage.');
+    } finally {
+        loadingSupabase.value = false;
+    }
+}
+
+async function deleteSupabaseFile(item) {
+    if (!window.confirm(`Xóa tập tin "${item.original_name}" để giải phóng dung lượng?`)) return;
+    try {
+        const { data } = await api.delete(`/security/supabase-logs/${item.uuid}`);
+        if (data.data) {
+            supabaseStatus.value.quota = data.data;
+        }
+        showSuccess('Thành công', data.message || 'Đã xóa tập tin.');
+        await loadSupabaseLogs(1);
+    } catch (e) {
+        showRequestError(e, 'Xóa thất bại', 'Không thể xóa tập tin.');
+    }
+}
+
+async function cleanupTempMedia() {
+    cleaningTemp.value = true;
+    try {
+        const { data } = await api.post('/security/supabase-cleanup-temp');
+        showSuccess('Thành công', data.message || 'Đã dọn thư mục tạm.');
+        await loadSupabaseStatus();
+    } catch (e) {
+        showRequestError(e, 'Dọn rác thất bại', 'Không thể dọn thư mục temp/.');
+    } finally {
+        cleaningTemp.value = false;
+    }
+}
+
 async function loadAll() {
     loading.value = true;
     try {
@@ -362,6 +629,8 @@ async function loadAll() {
             loadModules(),
             loadAuditLogs(1),
             loadLoginLogs(1),
+            loadSupabaseStatus(),
+            loadSupabaseLogs(1),
         ]);
         summary.value = sumRes.data.data || summary.value;
     } catch (e) {

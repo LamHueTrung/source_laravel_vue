@@ -74,13 +74,39 @@
                 </template>
 
                 <template #item.last_updated="{ item }">
-                    <span>{{ item.last_updated || 'Chưa có cache' }}</span>
+                    <div v-if="getLayerStatus(item.key)?.status === 'running'" class="py-1" style="min-width: 190px">
+                        <div class="d-flex justify-space-between text-caption mb-1">
+                            <span class="text-primary font-weight-medium">Đang sinh nền...</span>
+                            <strong>{{ getLayerStatus(item.key)?.percent || 0 }}%</strong>
+                        </div>
+                        <v-progress-linear
+                            :model-value="getLayerStatus(item.key)?.percent || 0"
+                            color="primary"
+                            height="6"
+                            rounded
+                            striped
+                        />
+                        <div class="text-caption text-medium-emphasis mt-1 text-truncate" :title="getLayerStatus(item.key)?.message">
+                            {{ getLayerStatus(item.key)?.processed || 0 }} / {{ getLayerStatus(item.key)?.total || 0 }} tile
+                        </div>
+                    </div>
+                    <span v-else>{{ item.last_updated || 'Chưa có cache' }}</span>
                 </template>
 
                 <template #item.actions="{ item }">
                     <div class="d-flex justify-end ga-1">
                         <v-btn
-                            v-if="auth.hasPermission('map_tile_cache.update')"
+                            v-if="auth.hasPermission('map_tile_cache.update') && getLayerStatus(item.key)?.status === 'running'"
+                            size="small"
+                            color="warning"
+                            variant="tonal"
+                            prepend-icon="mdi-stop-circle-outline"
+                            @click="handleCancelPrecache(item.key)"
+                        >
+                            Hủy
+                        </v-btn>
+                        <v-btn
+                            v-else-if="auth.hasPermission('map_tile_cache.update')"
                             size="small"
                             color="primary"
                             variant="tonal"
@@ -167,7 +193,7 @@
 </template>
 
 <script setup>
-import { onMounted, reactive, ref } from 'vue';
+import { onBeforeUnmount, onMounted, reactive, ref } from 'vue';
 import api from '@/plugins/axios';
 import { useAuthStore } from '@/stores/auth';
 import { modal, showRequestError, showSuccess } from '@/utils/swal';
@@ -178,6 +204,8 @@ const precaching = ref(false);
 const precacheDialog = ref(false);
 const activeLayer = ref(null);
 const layers = ref([]);
+const precacheStatuses = ref({});
+let pollTimer = null;
 
 const summary = reactive({
     total_layers: 0,
@@ -202,6 +230,44 @@ const headers = [
     { title: 'Thao tác', key: 'actions', sortable: false, align: 'end', width: 170 },
 ];
 
+const getLayerStatus = (layerKey) => precacheStatuses.value?.[layerKey] || null;
+
+const stopPolling = () => {
+    if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+    }
+};
+
+const hasAnyRunning = (statusMap) =>
+    Object.values(statusMap || {}).some((s) => s && s.status === 'running');
+
+const pollStatuses = async () => {
+    try {
+        const wasRunning = hasAnyRunning(precacheStatuses.value);
+        const { data } = await api.get('/map-tile-cache/status');
+        const nextMap = data?.data || {};
+        precacheStatuses.value = nextMap;
+
+        const stillRunning = hasAnyRunning(nextMap);
+        if (!stillRunning) {
+            stopPolling();
+            if (wasRunning) {
+                loadData();
+            }
+        }
+    } catch {
+        // Bỏ qua lỗi mạng tạm thời khi polling
+    }
+};
+
+const ensurePolling = () => {
+    if (pollTimer) return;
+    if (hasAnyRunning(precacheStatuses.value)) {
+        pollTimer = setInterval(pollStatuses, 2000);
+    }
+};
+
 const loadData = async () => {
     loading.value = true;
     try {
@@ -211,12 +277,33 @@ const loadData = async () => {
         summary.total_layers = res.summary?.total_layers || 0;
         summary.total_tiles = res.summary?.total_tiles || 0;
         summary.total_size_human = res.summary?.total_size_human || '0 B';
+
+        const nextStatuses = {};
+        for (const l of layers.value) {
+            if (l.precache_status) {
+                nextStatuses[l.key] = l.precache_status;
+            }
+        }
+        precacheStatuses.value = nextStatuses;
+        ensurePolling();
     } catch (error) {
         showRequestError(error, 'Không thể tải thông tin cache bản đồ.');
     } finally {
         loading.value = false;
     }
 };
+
+const handleCancelPrecache = async (layerKey) => {
+    try {
+        const { data } = await api.post('/map-tile-cache/cancel', { layer: layerKey });
+        showSuccess(data.message || 'Đã gửi yêu cầu hủy.');
+        await pollStatuses();
+    } catch (error) {
+        showRequestError(error, 'Không thể hủy tiến trình sinh cache.');
+    }
+};
+
+onBeforeUnmount(stopPolling);
 
 const openPrecacheDialog = (layer) => {
     activeLayer.value = layer;
@@ -238,8 +325,16 @@ const submitPrecache = async () => {
             clear: precacheForm.clear,
         });
         precacheDialog.value = false;
-        showSuccess(data.message || 'Sinh cache tile thành công.');
-        loadData();
+        showSuccess(data.message || 'Đã khởi chạy sinh cache tile chạy nền.');
+        if (data?.data?.layer) {
+            precacheStatuses.value = {
+                ...precacheStatuses.value,
+                [data.data.layer]: data.data,
+            };
+            ensurePolling();
+        } else {
+            loadData();
+        }
     } catch (error) {
         showRequestError(error, 'Không thể sinh cache tile.');
     } finally {

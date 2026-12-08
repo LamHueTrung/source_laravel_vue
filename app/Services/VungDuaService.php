@@ -41,6 +41,7 @@ class VungDuaService
                 'geometry_type',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
                 'created_at',
                 'updated_at',
                 DB::raw("CASE WHEN polygon IS NOT NULL AND polygon <> '' THEN 1 ELSE 0 END AS has_polygon"),
@@ -73,6 +74,7 @@ class VungDuaService
                 'toado',
                 'source_properties',
                 'ghi_chu',
+                'hinh_anh',
                 'created_at',
                 'updated_at',
             ])
@@ -172,6 +174,7 @@ class VungDuaService
                 'toado',
                 'source_properties',
                 'ghi_chu',
+                'hinh_anh',
                 'polygon',
             ])
             ->whereNotNull('polygon')
@@ -202,6 +205,46 @@ class VungDuaService
         return null;
     }
 
+    /**
+     * Tính bounding box [minLng, minLat, maxLng, maxLat] của toàn bộ dữ liệu vùng dừa.
+     *
+     * @return array<int, float>|null
+     */
+    public function getDataExtent(): ?array
+    {
+        $rows = VungDua::query()
+            ->select(['toado'])
+            ->where('trang_thai', 'active')
+            ->whereNotNull('toado')
+            ->where('toado', '<>', '')
+            ->get();
+
+        $minLat = null;
+        $maxLat = null;
+        $minLng = null;
+        $maxLng = null;
+
+        foreach ($rows as $row) {
+            [$lat, $lng] = $this->splitToado($row->toado);
+            if ($lat === null || $lng === null) {
+                continue;
+            }
+            $minLat = $minLat === null ? $lat : min($minLat, $lat);
+            $maxLat = $maxLat === null ? $lat : max($maxLat, $lat);
+            $minLng = $minLng === null ? $lng : min($minLng, $lng);
+            $maxLng = $maxLng === null ? $lng : max($maxLng, $lng);
+        }
+
+        if ($minLat === null || $minLng === null || $maxLat === null || $maxLng === null) {
+            return null;
+        }
+
+        // Thêm padding nhỏ ~0.015 độ để bao trọn polygon ngoài cùng
+        $pad = 0.015;
+
+        return [$minLng - $pad, $minLat - $pad, $maxLng + $pad, $maxLat + $pad];
+    }
+
     private function makeValidator(array $payload, ?int $ignoreId = null)
     {
         $unique = Rule::unique('vung_duas', 'ma_vung');
@@ -219,6 +262,11 @@ class VungDuaService
             'polygon' => ['nullable'],
             'toado' => ['nullable', 'string', 'max:255'],
             'ghi_chu' => ['nullable', 'string', 'max:2000'],
+            'hinh_anh' => ['nullable', 'array', 'max:5'],
+            'hinh_anh.*.uuid' => ['required', 'string', 'max:100'],
+            'hinh_anh.*.url' => ['required', 'string', 'max:1000'],
+            'hinh_anh.*.thumb' => ['nullable', 'string', 'max:5000'],
+            'hinh_anh.*.name' => ['nullable', 'string', 'max:255'],
         ]);
     }
 

@@ -61,7 +61,7 @@ const tabs = [
     { key: 'location', label: 'Vị trí & Polygon GIS', icon: 'mdi-map-outline' },
 ];
 
-const form = reactive({
+const form = ref({
     ma_tuyen: '',
     ten_tuyen: '',
     loai_thuy_he: 'kenh',
@@ -78,14 +78,17 @@ const form = reactive({
 });
 
 const generalFields = computed(() => [
-    { name: 'ma_tuyen', label: 'Mã tuyến *', type: 'text', cols: 6, required: true },
-    { name: 'ten_tuyen', label: 'Tên sông / kênh rạch *', type: 'text', cols: 6, required: true },
+    { model: 'ma_tuyen', label: 'Mã tuyến', type: 'text', md: 6, required: true },
+    { model: 'ten_tuyen', label: 'Tên sông / kênh rạch', type: 'text', md: 6, required: true },
     {
-        name: 'loai_thuy_he',
-        label: 'Loại thủy hệ *',
+        model: 'loai_thuy_he',
+        label: 'Loại thủy hệ',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Sông', value: 'song' },
             { title: 'Kênh', value: 'kenh' },
             { title: 'Rạch', value: 'rach' },
@@ -95,11 +98,13 @@ const generalFields = computed(() => [
         ],
     },
     {
-        name: 'cap_quan_ly',
+        model: 'cap_quan_ly',
         label: 'Cấp quản lý',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Trung ương', value: 'trung_uong' },
             { title: 'Tỉnh', value: 'tinh' },
             { title: 'Huyện / Thị xã', value: 'huyen' },
@@ -108,22 +113,25 @@ const generalFields = computed(() => [
         ],
     },
     {
-        name: 'trang_thai',
-        label: 'Trạng thái *',
+        model: 'trang_thai',
+        label: 'Trạng thái',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Bình thường', value: 'binh_thuong' },
             { title: 'Bồi lắng', value: 'boi_lang' },
             { title: 'Ô nhiễm', value: 'o_nhiem' },
             { title: 'Đang nạo vét', value: 'dang_nao_vet' },
         ],
     },
-    { name: 'province_code', label: 'Mã tỉnh / đơn vị', type: 'text', cols: 3 },
-    { name: 'chieu_dai_m', label: 'Chiều dài (m)', type: 'number', cols: 3 },
-    { name: 'be_rong_m', label: 'Bề rộng (m)', type: 'number', cols: 3 },
-    { name: 'dien_tich_m2', label: 'Diện tích (m²)', type: 'number', cols: 3 },
-    { name: 'ghi_chu', label: 'Ghi chú', type: 'textarea', cols: 12 },
+    { model: 'province_code', label: 'Mã tỉnh / đơn vị', type: 'text', md: 3 },
+    { model: 'chieu_dai_m', label: 'Chiều dài (m)', type: 'number', md: 3 },
+    { model: 'be_rong_m', label: 'Bề rộng (m)', type: 'number', md: 3 },
+    { model: 'dien_tich_m2', label: 'Diện tích (m²)', type: 'number', md: 3 },
+    { model: 'ghi_chu', label: 'Ghi chú', type: 'textarea', md: 12 },
 ]);
 
 const goBack = () => {
@@ -135,19 +143,21 @@ const loadDetail = async () => {
     try {
         const { data } = await api.get(`/song-kenh-rach/${recordId.value}`);
         const item = data.data || {};
-        form.ma_tuyen = item.ma_tuyen || '';
-        form.ten_tuyen = item.ten_tuyen || '';
-        form.loai_thuy_he = item.loai_thuy_he || 'kenh';
-        form.cap_quan_ly = item.cap_quan_ly || null;
-        form.province_code = item.province_code || '';
-        form.chieu_dai_m = item.chieu_dai_m ?? null;
-        form.be_rong_m = item.be_rong_m ?? null;
-        form.dien_tich_m2 = item.dien_tich_m2 ?? null;
-        form.trang_thai = item.trang_thai || 'binh_thuong';
-        form.ghi_chu = item.ghi_chu || '';
-        form.lat = item.lat ?? null;
-        form.lng = item.lng ?? null;
-        form.geojson = item.polygon || null;
+        form.value = {
+            ma_tuyen: item.ma_tuyen || '',
+            ten_tuyen: item.ten_tuyen || '',
+            loai_thuy_he: item.loai_thuy_he || 'kenh',
+            cap_quan_ly: item.cap_quan_ly || null,
+            province_code: item.province_code || '',
+            chieu_dai_m: item.chieu_dai_m ?? null,
+            be_rong_m: item.be_rong_m ?? null,
+            dien_tich_m2: item.dien_tich_m2 ?? null,
+            trang_thai: item.trang_thai || 'binh_thuong',
+            ghi_chu: item.ghi_chu || '',
+            lat: item.lat ?? null,
+            lng: item.lng ?? null,
+            geojson: item.polygon || null,
+        };
     } catch (error) {
         showRequestError(error, 'Không thể tải chi tiết sông, kênh rạch.');
     }
@@ -157,23 +167,24 @@ const submitForm = async () => {
     Object.keys(errors).forEach((k) => delete errors[k]);
     loadingSave.value = true;
 
-    const toado = form.lat !== null && form.lng !== null && form.lat !== '' && form.lng !== ''
-        ? `${form.lat},${form.lng}`
+    const f = form.value;
+    const toado = f.lat !== null && f.lng !== null && f.lat !== '' && f.lng !== ''
+        ? `${f.lat},${f.lng}`
         : null;
 
     const payload = {
-        ma_tuyen: form.ma_tuyen,
-        ten_tuyen: form.ten_tuyen,
-        loai_thuy_he: form.loai_thuy_he,
-        cap_quan_ly: form.cap_quan_ly || null,
-        province_code: form.province_code || null,
-        chieu_dai_m: form.chieu_dai_m !== '' ? form.chieu_dai_m : null,
-        be_rong_m: form.be_rong_m !== '' ? form.be_rong_m : null,
-        dien_tich_m2: form.dien_tich_m2 !== '' ? form.dien_tich_m2 : null,
-        trang_thai: form.trang_thai,
-        ghi_chu: form.ghi_chu || null,
+        ma_tuyen: f.ma_tuyen,
+        ten_tuyen: f.ten_tuyen,
+        loai_thuy_he: f.loai_thuy_he,
+        cap_quan_ly: f.cap_quan_ly || null,
+        province_code: f.province_code || null,
+        chieu_dai_m: f.chieu_dai_m !== '' ? f.chieu_dai_m : null,
+        be_rong_m: f.be_rong_m !== '' ? f.be_rong_m : null,
+        dien_tich_m2: f.dien_tich_m2 !== '' ? f.dien_tich_m2 : null,
+        trang_thai: f.trang_thai,
+        ghi_chu: f.ghi_chu || null,
         toado,
-        polygon: form.geojson || null,
+        polygon: f.geojson || null,
     };
 
     try {

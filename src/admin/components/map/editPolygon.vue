@@ -1,5 +1,6 @@
 <template>
-    <div class="ol-polygon-editor" :class="{ 'is-fullscreen': isFullscreen }">
+    <Teleport to="body" :disabled="!isFullscreen">
+        <div class="ol-polygon-editor" :class="{ 'is-fullscreen': isFullscreen }">
         <!-- Bố cục 2 cột: Bản đồ (trái) + Danh sách tọa độ CRUD (phải) -->
         <v-row dense class="fill-height">
             <v-col cols="12" :md="showVertexList ? 8 : 12">
@@ -277,6 +278,7 @@
             </v-card>
         </v-dialog>
     </div>
+    </Teleport>
 </template>
 
 <script setup>
@@ -694,8 +696,9 @@ function zoomOut() {
 
 function toggleFullscreen() {
     isFullscreen.value = !isFullscreen.value;
+    document.body.style.overflow = isFullscreen.value ? 'hidden' : '';
     nextTick(() => {
-        setTimeout(() => map?.updateSize(), 50);
+        setTimeout(() => map?.updateSize(), 80);
     });
 }
 

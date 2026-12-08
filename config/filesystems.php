@@ -60,6 +60,31 @@ return [
             'report' => false,
         ],
 
+        'cloud_public' => [
+            'driver' => 's3',
+            'key' => env('CLOUD_STORAGE_KEY'),
+            'secret' => env('CLOUD_STORAGE_SECRET'),
+            'region' => env('CLOUD_STORAGE_REGION', 'auto'),
+            'bucket' => env('CLOUD_STORAGE_PUBLIC_BUCKET'),
+            'url' => env('CLOUD_STORAGE_PUBLIC_URL'),
+            'endpoint' => env('CLOUD_STORAGE_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('CLOUD_STORAGE_PATH_STYLE', true),
+            'throw' => true,
+            'report' => false,
+        ],
+
+        'cloud_private' => [
+            'driver' => 's3',
+            'key' => env('CLOUD_STORAGE_KEY'),
+            'secret' => env('CLOUD_STORAGE_SECRET'),
+            'region' => env('CLOUD_STORAGE_REGION', 'auto'),
+            'bucket' => env('CLOUD_STORAGE_PRIVATE_BUCKET'),
+            'endpoint' => env('CLOUD_STORAGE_ENDPOINT'),
+            'use_path_style_endpoint' => (bool) env('CLOUD_STORAGE_PATH_STYLE', true),
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*

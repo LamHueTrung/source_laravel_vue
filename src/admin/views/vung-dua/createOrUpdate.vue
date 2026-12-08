@@ -15,6 +15,15 @@
                 :fields="generalFields"
                 :errors="errors"
             />
+            <div class="mt-4">
+                <MediaImageGalleryInput
+                    v-model="form.hinh_anh"
+                    label="Hình ảnh vùng dừa"
+                    :max-files="5"
+                    module-code="vung_dua"
+                    :disabled="!canSave"
+                />
+            </div>
         </template>
 
         <template #tab-location>
@@ -38,6 +47,7 @@ import { useAuthStore } from '@/stores/auth';
 import BaseDynamicForm from '@/components/common/BaseDynamicForm.vue';
 import DynamicFormSection from '@/components/common/DynamicFormSection.vue';
 import layoutThongTinViTri from '@/components/inputs/layoutThongTinViTri.vue';
+import MediaImageGalleryInput from '@/components/inputs/MediaImageGalleryInput.vue';
 import { showRequestError, showSuccess } from '@/utils/swal';
 
 const route = useRoute();
@@ -61,7 +71,7 @@ const tabs = [
     { key: 'location', label: 'Vị trí & Polygon GIS', icon: 'mdi-map-outline' },
 ];
 
-const form = reactive({
+const form = ref({
     ma_vung: '',
     ten_vung: '',
     classification: 'unclassified',
@@ -69,20 +79,24 @@ const form = reactive({
     dien_tich_ha: null,
     trang_thai: 'active',
     ghi_chu: '',
+    hinh_anh: [],
     lat: null,
     lng: null,
     geojson: null,
 });
 
 const generalFields = computed(() => [
-    { name: 'ma_vung', label: 'Mã vùng *', type: 'text', cols: 6, required: true },
-    { name: 'ten_vung', label: 'Tên vùng dừa *', type: 'text', cols: 6, required: true },
+    { model: 'ma_vung', label: 'Mã vùng', type: 'text', md: 6, required: true },
+    { model: 'ten_vung', label: 'Tên vùng dừa', type: 'text', md: 6, required: true },
     {
-        name: 'classification',
-        label: 'Phân loại vùng dừa *',
+        model: 'classification',
+        label: 'Phân loại vùng dừa',
         type: 'select',
-        cols: 4,
-        options: [
+        md: 4,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Chưa phân loại', value: 'unclassified' },
             { title: 'Dừa thông thường', value: 'conventional' },
             { title: 'Quy hoạch hữu cơ', value: 'organic_planned' },
@@ -90,19 +104,22 @@ const generalFields = computed(() => [
             { title: 'Đạt chứng nhận hữu cơ', value: 'organic_certified' },
         ],
     },
-    { name: 'dien_tich_ha', label: 'Diện tích (ha)', type: 'number', cols: 3 },
-    { name: 'province_code', label: 'Mã tỉnh', type: 'text', cols: 2 },
+    { model: 'dien_tich_ha', label: 'Diện tích (ha)', type: 'number', md: 3 },
+    { model: 'province_code', label: 'Mã tỉnh', type: 'text', md: 2 },
     {
-        name: 'trang_thai',
-        label: 'Trạng thái *',
+        model: 'trang_thai',
+        label: 'Trạng thái',
         type: 'select',
-        cols: 3,
-        options: [
+        md: 3,
+        required: true,
+        itemTitle: 'title',
+        itemValue: 'value',
+        items: [
             { title: 'Đang hoạt động', value: 'active' },
             { title: 'Tạm ngưng', value: 'inactive' },
         ],
     },
-    { name: 'ghi_chu', label: 'Ghi chú', type: 'textarea', cols: 12 },
+    { model: 'ghi_chu', label: 'Ghi chú', type: 'textarea', md: 12 },
 ]);
 
 const goBack = () => router.push({ name: 'vung-dua' });
@@ -112,16 +129,19 @@ const loadDetail = async () => {
     try {
         const { data } = await api.get(`/vung-dua/${recordId.value}`);
         const item = data.data || {};
-        form.ma_vung = item.ma_vung || '';
-        form.ten_vung = item.ten_vung || '';
-        form.classification = item.classification || 'unclassified';
-        form.province_code = item.province_code || '86';
-        form.dien_tich_ha = item.dien_tich_ha ?? null;
-        form.trang_thai = item.trang_thai || 'active';
-        form.ghi_chu = item.ghi_chu || '';
-        form.lat = item.lat ?? null;
-        form.lng = item.lng ?? null;
-        form.geojson = item.polygon || null;
+        form.value = {
+            ma_vung: item.ma_vung || '',
+            ten_vung: item.ten_vung || '',
+            classification: item.classification || 'unclassified',
+            province_code: item.province_code || '86',
+            dien_tich_ha: item.dien_tich_ha ?? null,
+            trang_thai: item.trang_thai || 'active',
+            ghi_chu: item.ghi_chu || '',
+            hinh_anh: Array.isArray(item.hinh_anh) ? item.hinh_anh : [],
+            lat: item.lat ?? null,
+            lng: item.lng ?? null,
+            geojson: item.polygon || null,
+        };
     } catch (error) {
         showRequestError(error, 'Không thể tải chi tiết vùng dừa.');
     }
@@ -131,20 +151,22 @@ const submitForm = async () => {
     Object.keys(errors).forEach((k) => delete errors[k]);
     loadingSave.value = true;
 
-    const toado = form.lat !== null && form.lng !== null && form.lat !== '' && form.lng !== ''
-        ? `${form.lat},${form.lng}`
+    const f = form.value;
+    const toado = f.lat !== null && f.lng !== null && f.lat !== '' && f.lng !== ''
+        ? `${f.lat},${f.lng}`
         : null;
 
     const payload = {
-        ma_vung: form.ma_vung,
-        ten_vung: form.ten_vung,
-        classification: form.classification,
-        province_code: form.province_code || null,
-        dien_tich_ha: form.dien_tich_ha !== '' ? form.dien_tich_ha : null,
-        trang_thai: form.trang_thai,
-        ghi_chu: form.ghi_chu || null,
+        ma_vung: f.ma_vung,
+        ten_vung: f.ten_vung,
+        classification: f.classification,
+        province_code: f.province_code || null,
+        dien_tich_ha: f.dien_tich_ha !== '' ? f.dien_tich_ha : null,
+        trang_thai: f.trang_thai,
+        ghi_chu: f.ghi_chu || null,
+        hinh_anh: Array.isArray(f.hinh_anh) ? f.hinh_anh : [],
         toado,
-        polygon: form.geojson || null,
+        polygon: f.geojson || null,
     };
 
     try {

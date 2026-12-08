@@ -25,7 +25,12 @@
 
             <v-form ref="formRef" @submit.prevent="handleSubmit">
                 <v-window v-if="tabs.length > 1" v-model="activeTab">
-                    <v-window-item v-for="(tab, idx) in tabs" :key="tab.key || idx" :value="tab.key || idx">
+                    <v-window-item
+                        v-for="(tab, idx) in tabs"
+                        :key="tab.key || idx"
+                        :value="tab.key || idx"
+                        :data-tab-key="tab.key || idx"
+                    >
                         <div class="pa-6">
                             <slot :name="`tab-${tab.key || idx}`" :tab="tab" />
                         </div>
@@ -40,7 +45,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from 'vue';
+import { nextTick, ref, watch } from 'vue';
 
 const props = defineProps({
     title: { type: String, default: '' },
@@ -67,10 +72,43 @@ watch(
     }
 );
 
+async function focusFirstError() {
+    await nextTick();
+    const formEl = formRef.value?.$el;
+    if (!formEl) return;
+
+    const errorEl = formEl.querySelector('.v-input--error, [aria-invalid="true"]');
+    if (!errorEl) return;
+
+    const tabItem = errorEl.closest('[data-tab-key]');
+    if (tabItem) {
+        const targetKey = tabItem.getAttribute('data-tab-key');
+        const matchedTab = props.tabs.find((t, idx) => String(t.key ?? idx) === String(targetKey));
+        const resolvedValue = matchedTab ? (matchedTab.key ?? props.tabs.indexOf(matchedTab)) : targetKey;
+        if (resolvedValue !== activeTab.value) {
+            activeTab.value = resolvedValue;
+            await nextTick();
+        }
+    }
+
+    setTimeout(() => {
+        const focusable = errorEl.matches('input, textarea, select')
+            ? errorEl
+            : errorEl.querySelector('input:not([type="hidden"]), textarea, select');
+        errorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (focusable && typeof focusable.focus === 'function') {
+            focusable.focus();
+        }
+    }, 180);
+}
+
 async function handleSubmit() {
     if (formRef.value) {
         const { valid } = await formRef.value.validate();
-        if (!valid) return;
+        if (!valid) {
+            await focusFirstError();
+            return;
+        }
     }
     emit('submit');
 }
@@ -78,5 +116,9 @@ async function handleSubmit() {
 defineExpose({
     validate: () => formRef.value?.validate(),
     resetValidation: () => formRef.value?.resetValidation(),
+    focusFirstError,
+    setActiveTab: (key) => {
+        activeTab.value = key;
+    },
 });
 </script>

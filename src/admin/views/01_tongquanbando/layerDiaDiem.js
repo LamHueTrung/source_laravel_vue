@@ -103,12 +103,15 @@ export default {
                     ...(diaChi ? [{ label: 'Địa chỉ', value: diaChi }] : []),
                 ];
 
+                const rawImages = Array.isArray(matched.get('hinh_anh')) ? matched.get('hinh_anh') : [];
                 this.popupData = {
                     id: matched.get('record_id'),
                     title: matched.get('ten_dia_diem') || 'Địa điểm GIS',
                     subtitle: loaiText,
                     description: descParts.join(' • '),
                     coordText: `${lonLat[1].toFixed(5)}, ${lonLat[0].toFixed(5)}`,
+                    image: rawImages[0]?.url || '',
+                    images: rawImages,
                     details,
                     editUrl: `/dia-diem-gis/edit/${matched.get('record_id')}`,
                 };
@@ -139,6 +142,7 @@ export default {
                         dien_tich_m2: row.dien_tich_m2,
                         chu_vi_m: row.chu_vi_m,
                         dia_chi: row.dia_chi,
+                        hinh_anh: Array.isArray(row.hinh_anh) ? row.hinh_anh : [],
                     };
 
                     if (row.polygon) {
@@ -176,6 +180,9 @@ export default {
                     this._diaDiemSource.addFeatures(features);
                 }
                 this._diaDiemLoaded = true;
+                if (this._diaDiemLayer?.getVisible() && typeof this.focusCenterData === 'function') {
+                    this.focusCenterData();
+                }
             } catch (error) {
                 console.error('Lỗi tải lớp địa điểm GIS:', error);
             }

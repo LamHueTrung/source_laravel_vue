@@ -88,6 +88,7 @@ class DiaDiemGisController extends Controller
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
             ]);
 
             $result = $this->service->create($payload, $request->user()?->id);
@@ -118,6 +119,7 @@ class DiaDiemGisController extends Controller
                 'polygon',
                 'toado',
                 'ghi_chu',
+                'hinh_anh',
             ]);
 
             $result = $this->service->update($id, $payload, $request->user()?->id);

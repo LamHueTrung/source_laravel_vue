@@ -2,12 +2,17 @@
 
 namespace App\Services\MapTiles;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Throwable;
 
 class MapTileCacheManagerService
 {
+    private const STATUS_PREFIX = 'map_tile_precache:';
+
+    private const CANCEL_PREFIX = 'map_tile_precache_cancel:';
+
     public function __construct(
         private readonly MapTileRegistry $registry
     ) {}
@@ -36,6 +41,7 @@ class MapTileCacheManagerService
                 'size_human' => $this->formatBytes($stats['size_bytes']),
                 'last_updated' => $stats['last_updated'],
                 'zoom_breakdown' => $stats['zoom_breakdown'],
+                'precache_status' => $this->getPrecacheStatus($layer->key()),
             ];
         }
 
@@ -47,6 +53,126 @@ class MapTileCacheManagerService
                 'total_size_human' => $this->formatBytes($totalBytes),
             ],
             'layers' => $items,
+        ];
+    }
+
+    public function getPrecacheStatus(string $layerKey): ?array
+    {
+        $status = Cache::get(self::STATUS_PREFIX.$layerKey);
+
+        return is_array($status) ? $status : null;
+    }
+
+    public function getAllPrecacheStatuses(): array
+    {
+        $statuses = [];
+        foreach ($this->registry->all() as $layer) {
+            $statuses[$layer->key()] = $this->getPrecacheStatus($layer->key());
+        }
+
+        return $statuses;
+    }
+
+    public function dispatchBackgroundPrecache(string $layerKey, array $options = []): array
+    {
+        $layer = $this->registry->get($layerKey);
+        if (! $layer) {
+            return [
+                'success' => false,
+                'message' => "Không tìm thấy lớp bản đồ '{$layerKey}'.",
+            ];
+        }
+
+        $current = $this->getPrecacheStatus($layerKey);
+        if (
+            is_array($current)
+            && ($current['status'] ?? null) === 'running'
+            && ! empty($current['updated_at'])
+            && now()->diffInMinutes($current['updated_at']) < 15
+        ) {
+            return [
+                'success' => false,
+                'already_running' => true,
+                'message' => "Lớp {$layer->label()} đang trong quá trình sinh cache ({$current['percent']}%).",
+                'data' => $current,
+            ];
+        }
+
+        $minZoom = max(0, min((int) ($options['min_zoom'] ?? $layer->defaultMinZoom()), 18));
+        $maxZoom = max($minZoom, min((int) ($options['max_zoom'] ?? $layer->defaultMaxZoom()), 16));
+        $provinceCode = trim((string) ($options['province_code'] ?? '86'));
+        $clear = (bool) ($options['clear'] ?? false);
+
+        $bbox = $this->resolveProvinceBbox($provinceCode);
+        if (! $bbox) {
+            return [
+                'success' => false,
+                'message' => "Không tìm thấy ranh giới tỉnh cho mã '{$provinceCode}'.",
+            ];
+        }
+
+        $totalTiles = $this->estimateTotalTiles($layer->groups(), $bbox, $minZoom, $maxZoom);
+        Cache::forget(self::CANCEL_PREFIX.$layerKey);
+
+        $initialStatus = [
+            'layer' => $layer->key(),
+            'label' => $layer->label(),
+            'status' => 'running',
+            'processed' => 0,
+            'total' => $totalTiles,
+            'percent' => 0,
+            'started_at' => now()->toIso8601String(),
+            'updated_at' => now()->toIso8601String(),
+            'message' => "Đang khởi chạy tiến trình nền sinh {$totalTiles} tile...",
+        ];
+        Cache::put(self::STATUS_PREFIX.$layerKey, $initialStatus, now()->addHours(2));
+
+        $phpBin = PHP_BINARY ?: 'php';
+        $artisan = base_path('artisan');
+        $args = sprintf(
+            'map-tiles:precache %s --province=%s --min-zoom=%d --max-zoom=%d%s',
+            escapeshellarg($layer->key()),
+            escapeshellarg($provinceCode),
+            $minZoom,
+            $maxZoom,
+            $clear ? ' --clear' : ''
+        );
+
+        if (PHP_OS_FAMILY === 'Windows') {
+            $cmd = sprintf('start /B "" %s %s %s', escapeshellarg($phpBin), escapeshellarg($artisan), $args);
+            @pclose(@popen($cmd, 'r'));
+        } else {
+            $cmd = sprintf('nohup nice -n 15 %s %s %s > /dev/null 2>&1 &', escapeshellarg($phpBin), escapeshellarg($artisan), $args);
+            @exec($cmd);
+        }
+
+        return [
+            'success' => true,
+            'queued' => true,
+            'message' => "Đã khởi chạy sinh cache nền cho lớp {$layer->label()} ({$totalTiles} tile). Bạn có thể tiếp tục sử dụng hệ thống bình thường.",
+            'data' => $initialStatus,
+        ];
+    }
+
+    public function cancelPrecache(string $layerKey): array
+    {
+        $current = $this->getPrecacheStatus($layerKey);
+        if (! is_array($current) || ($current['status'] ?? null) !== 'running') {
+            return [
+                'success' => false,
+                'message' => 'Không có tiến trình sinh cache nào đang chạy cho lớp này.',
+            ];
+        }
+
+        Cache::put(self::CANCEL_PREFIX.$layerKey, true, now()->addHours(2));
+        $current['message'] = 'Đang gửi yêu cầu hủy tiến trình...';
+        $current['updated_at'] = now()->toIso8601String();
+        Cache::put(self::STATUS_PREFIX.$layerKey, $current, now()->addHours(2));
+
+        return [
+            'success' => true,
+            'message' => 'Đã gửi yêu cầu hủy tiến trình sinh cache.',
+            'data' => $current,
         ];
     }
 
@@ -78,36 +204,110 @@ class MapTileCacheManagerService
         }
 
         [$minLat, $minLng, $maxLat, $maxLng] = $bbox;
+        $totalTiles = $this->estimateTotalTiles($layer->groups(), $bbox, $minZoom, $maxZoom);
         $startedAt = microtime(true);
+        $startedIso = now()->toIso8601String();
         $generated = 0;
+        $cancelled = false;
 
-        set_time_limit(300);
+        set_time_limit(0);
 
-        foreach ($layer->groups() as $group) {
-            for ($z = $minZoom; $z <= $maxZoom; $z++) {
-                [$xMin, $yMin] = $this->lonLatToTile($minLng, $maxLat, $z);
-                [$xMax, $yMax] = $this->lonLatToTile($maxLng, $minLat, $z);
+        $updateProgress = function (string $status, string $message) use ($layer, &$generated, $totalTiles, $startedIso): void {
+            $percent = $totalTiles > 0 ? min(100, (int) round(($generated / $totalTiles) * 100)) : 100;
+            Cache::put(self::STATUS_PREFIX.$layer->key(), [
+                'layer' => $layer->key(),
+                'label' => $layer->label(),
+                'status' => $status,
+                'processed' => $generated,
+                'total' => $totalTiles,
+                'percent' => $status === 'completed' ? 100 : $percent,
+                'started_at' => $startedIso,
+                'updated_at' => now()->toIso8601String(),
+                'message' => $message,
+            ], now()->addHours(2));
+        };
 
-                for ($x = $xMin; $x <= $xMax; $x++) {
-                    for ($y = $yMin; $y <= $yMax; $y++) {
-                        $layer->renderAndCacheTile($group, $z, $x, $y);
-                        $generated++;
+        $updateProgress('running', "Đang sinh tile 0 / {$totalTiles}...");
+
+        try {
+            foreach ($layer->groups() as $group) {
+                for ($z = $minZoom; $z <= $maxZoom; $z++) {
+                    [$xMin, $yMin] = $this->lonLatToTile($minLng, $maxLat, $z);
+                    [$xMax, $yMax] = $this->lonLatToTile($maxLng, $minLat, $z);
+
+                    for ($x = $xMin; $x <= $xMax; $x++) {
+                        for ($y = $yMin; $y <= $yMax; $y++) {
+                            if ($generated % 10 === 0 && Cache::get(self::CANCEL_PREFIX.$layer->key())) {
+                                $cancelled = true;
+                                break 4;
+                            }
+
+                            $layer->renderAndCacheTile($group, $z, $x, $y);
+                            $generated++;
+
+                            if ($generated % 10 === 0) {
+                                $updateProgress('running', "Đang sinh tile {$generated} / {$totalTiles} (Z{$z})...");
+                            }
+                            if ($generated % 25 === 0) {
+                                usleep(2000); // Nhường CPU nhẹ cho các API khác
+                            }
+                        }
                     }
                 }
             }
+        } catch (Throwable $e) {
+            $updateProgress('failed', 'Lỗi sinh cache: '.$e->getMessage());
+            throw $e;
+        } finally {
+            Cache::forget(self::CANCEL_PREFIX.$layer->key());
         }
 
         $elapsed = round(microtime(true) - $startedAt, 2);
 
+        if ($cancelled) {
+            $msg = "Đã hủy sinh cache sau {$generated} / {$totalTiles} tile ({$elapsed}s).";
+            $updateProgress('cancelled', $msg);
+
+            return [
+                'success' => true,
+                'cancelled' => true,
+                'message' => $msg,
+                'data' => [
+                    'layer' => $layer->key(),
+                    'generated_tiles' => $generated,
+                    'elapsed_seconds' => $elapsed,
+                ],
+            ];
+        }
+
+        $msg = "Đã sinh xong {$generated} tile cho lớp {$layer->label()} trong {$elapsed}s.";
+        $updateProgress('completed', $msg);
+
         return [
             'success' => true,
-            'message' => "Đã sinh xong {$generated} tile cho lớp {$layer->label()} trong {$elapsed}s.",
+            'message' => $msg,
             'data' => [
                 'layer' => $layer->key(),
                 'generated_tiles' => $generated,
                 'elapsed_seconds' => $elapsed,
             ],
         ];
+    }
+
+    private function estimateTotalTiles(array $groups, array $bbox, int $minZoom, int $maxZoom): int
+    {
+        [$minLat, $minLng, $maxLat, $maxLng] = $bbox;
+        $total = 0;
+
+        foreach ($groups as $group) {
+            for ($z = $minZoom; $z <= $maxZoom; $z++) {
+                [$xMin, $yMin] = $this->lonLatToTile($minLng, $maxLat, $z);
+                [$xMax, $yMax] = $this->lonLatToTile($maxLng, $minLat, $z);
+                $total += max(0, ($xMax - $xMin + 1) * ($yMax - $yMin + 1));
+            }
+        }
+
+        return $total;
     }
 
     public function clearLayerCache(string $layerKey): array

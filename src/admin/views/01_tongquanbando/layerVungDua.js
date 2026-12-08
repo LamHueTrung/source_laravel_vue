@@ -1,7 +1,7 @@
 import TileLayer from 'ol/layer/Tile';
 import XYZ from 'ol/source/XYZ';
 import { createXYZ } from 'ol/tilegrid';
-import { toLonLat } from 'ol/proj';
+import { fromLonLat, toLonLat } from 'ol/proj';
 import { getVectorContext } from 'ol/render';
 import { Fill, Style } from 'ol/style';
 import api from '@/plugins/axios';
@@ -123,6 +123,7 @@ export default {
                         ...(item.ghi_chu ? [{ label: 'Ghi chú', value: item.ghi_chu }] : []),
                     ];
 
+                    const rawImages = Array.isArray(item.hinh_anh) ? item.hinh_anh : [];
                     this.popupData = {
                         id: item.id,
                         title: item.ten_vung || 'Vùng dừa',
@@ -130,6 +131,8 @@ export default {
                         badgeColor: badgeColorMap[item.classification] || '#16A34A',
                         description: desc,
                         coordText: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                        image: rawImages[0]?.url || '',
+                        images: rawImages,
                         highlights,
                         details,
                         editUrl: `/vung-dua/edit/${item.id}`,
@@ -157,9 +160,35 @@ export default {
             }
         },
 
+        async loadVungDuaExtent() {
+            if (this._vungDuaExtentLoaded) return;
+            try {
+                const { data } = await api.get('/vung-dua/extent');
+                const bbox = data?.data;
+                if (Array.isArray(bbox) && bbox.length === 4) {
+                    const sw = fromLonLat([Number(bbox[0]), Number(bbox[1])]);
+                    const ne = fromLonLat([Number(bbox[2]), Number(bbox[3])]);
+                    this._vungDuaExtent = [sw[0], sw[1], ne[0], ne[1]];
+                }
+                this._vungDuaExtentLoaded = true;
+                if (this._vungDuaLayer?.getVisible() && typeof this.focusCenterData === 'function') {
+                    this.focusCenterData();
+                }
+            } catch (error) {
+                console.error('Lỗi tải extent vùng dừa:', error);
+            }
+        },
+
         toggleVungDuaLayer(key, visible) {
             if (key === 'vung-dua-layer' && this._vungDuaLayer) {
                 this._vungDuaLayer.setVisible(visible);
+                if (visible) {
+                    if (this._vungDuaExtentLoaded) {
+                        this.focusCenterData?.();
+                    } else {
+                        this.loadVungDuaExtent();
+                    }
+                }
                 return true;
             }
 

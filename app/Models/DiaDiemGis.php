@@ -23,6 +23,7 @@ class DiaDiemGis extends Model
         'polygon',
         'toado',
         'ghi_chu',
+        'hinh_anh',
         'created_by',
         'updated_by',
     ];
@@ -31,5 +32,6 @@ class DiaDiemGis extends Model
         'dien_tich_m2' => 'float',
         'chu_vi_m' => 'float',
         'hien_thi_ban_do' => 'boolean',
+        'hinh_anh' => 'array',
     ];
 }
