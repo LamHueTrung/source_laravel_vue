@@ -3,9 +3,10 @@ import mapBaseMixin from '@/components/common/map/mapBaseMixin';
 import layerSongKenhMixin, { SONG_KENH_DATA_LAYERS, SONG_KENH_LEGEND_ITEMS } from './layerSongKenh';
 import layerVungDuaMixin, { VUNG_DUA_DATA_LAYERS, VUNG_DUA_LEGEND_ITEMS } from './layerVungDua';
 import layerDiaDiemMixin, { DIA_DIEM_DATA_LAYERS, DIA_DIEM_LEGEND_ITEMS } from './layerDiaDiem';
+import layerVinhLongGisMixin, { VINH_LONG_GIS_DATA_LAYERS, VINH_LONG_GIS_LEGEND_ITEMS } from './layerVinhLongGis';
 
 export default {
-    mixins: [mapBaseMixin, layerSongKenhMixin, layerVungDuaMixin, layerDiaDiemMixin],
+    mixins: [mapBaseMixin, layerSongKenhMixin, layerVungDuaMixin, layerDiaDiemMixin, layerVinhLongGisMixin],
 
     data() {
         return {
@@ -20,6 +21,7 @@ export default {
                 ...SONG_KENH_DATA_LAYERS.map((item) => ({ ...item })),
                 ...VUNG_DUA_DATA_LAYERS.map((item) => ({ ...item })),
                 ...DIA_DIEM_DATA_LAYERS.map((item) => ({ ...item })),
+                ...VINH_LONG_GIS_DATA_LAYERS.map((item) => ({ ...item })),
                 { key: 'interactive-objects', label: 'Đối tượng tổng quan', visible: true },
             ],
             legendItems: [
@@ -28,6 +30,7 @@ export default {
                 ...SONG_KENH_LEGEND_ITEMS.map((item) => ({ ...item })),
                 ...VUNG_DUA_LEGEND_ITEMS.map((item) => ({ ...item })),
                 ...DIA_DIEM_LEGEND_ITEMS.map((item) => ({ ...item })),
+                ...VINH_LONG_GIS_LEGEND_ITEMS.map((item) => ({ ...item })),
                 { key: 'point', label: 'Điểm tọa độ (Marker)', type: 'point', color: '#DC2626' },
                 { key: 'line', label: 'Tuyến đường / Kênh (Polyline)', type: 'line', color: '#2563EB' },
                 { key: 'polygon', label: 'Vùng chuyên đề (Polygon)', type: 'polygon', color: '#7C3AED', fillColor: 'rgba(124, 58, 237, 0.18)' },
@@ -76,6 +79,7 @@ export default {
             this.initSongKenhLayers();
             this.initVungDuaLayers();
             this.initDiaDiemLayers();
+            this.initVinhLongGisLayers();
             this.addInteractiveFeatures(this.overviewObjects);
         },
 
@@ -99,6 +103,8 @@ export default {
                 if (!visible || this._diaDiemLoaded) {
                     this.focusCenterData();
                 }
+                return;
+            } else if (this.toggleVinhLongGisLayer(key, visible)) {
                 return;
             } else if (key === 'interactive-objects' && this._featureLayer) {
                 this._featureLayer.setVisible(visible);

@@ -127,7 +127,7 @@ class MapTileCacheManagerService
         ];
         Cache::put(self::STATUS_PREFIX.$layerKey, $initialStatus, now()->addHours(2));
 
-        $phpBin = PHP_BINARY ?: 'php';
+        $phpBin = $this->resolvePhpCliBinary();
         $artisan = base_path('artisan');
         $args = sprintf(
             'map-tiles:precache %s --province=%s --min-zoom=%d --max-zoom=%d%s',
@@ -308,6 +308,31 @@ class MapTileCacheManagerService
         }
 
         return $total;
+    }
+
+    private function resolvePhpCliBinary(): string
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            return PHP_BINARY ?: 'php';
+        }
+
+        if (PHP_BINARY && ! str_contains(basename(PHP_BINARY), 'fpm') && is_executable(PHP_BINARY)) {
+            return PHP_BINARY;
+        }
+
+        $candidates = [
+            PHP_BINDIR.'/php',
+            '/usr/bin/php',
+            '/usr/local/bin/php',
+        ];
+
+        foreach ($candidates as $path) {
+            if (is_executable($path)) {
+                return $path;
+            }
+        }
+
+        return 'php';
     }
 
     public function clearLayerCache(string $layerKey): array
