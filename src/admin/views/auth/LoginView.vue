@@ -152,7 +152,7 @@ async function submit() {
             password: form.password,
             remember: form.remember,
         });
-        await router.replace(route.query.redirect || auth.defaultRoute || '/');
+        await router.replace(route.query.redirect || '/tong-quan-ban-do');
     } catch (err) {
         const data = err.response?.data;
         const firstFieldError = data?.errors ? Object.values(data.errors).flat()[0] : null;

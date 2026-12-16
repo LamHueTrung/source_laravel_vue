@@ -30,7 +30,10 @@ export const useAuthStore = defineStore('auth', {
         isAuthenticated: (state) => Boolean(state.user),
         isSuperAdmin: (state) => Boolean(state.user?.is_super_admin),
         isAdmin: (state) => Boolean(state.user?.is_admin || state.user?.is_super_admin),
-        defaultRoute: (state) => state.user?.default_route || '/',
+        defaultRoute: (state) => {
+            const route = state.user?.default_route;
+            return !route || route === '/' ? '/tong-quan-ban-do' : route;
+        },
         permissions: (state) => state.user?.permissions || [],
         menus: (state) => state.user?.menus || [],
         hasPermission: (state) => (expression) => matchPermission(state.user, expression),

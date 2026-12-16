@@ -77,7 +77,7 @@
                     </div>
 
                     <router-link
-                        :to="authStore.isAuthenticated ? '/users' : '/login'"
+                        :to="authStore.isAuthenticated ? '/tong-quan-ban-do' : '/login'"
                         class="portal-link"
                         @mouseenter="isCursorHover = true"
                         @mouseleave="isCursorHover = false"
@@ -507,7 +507,7 @@
                             </div>
 
                             <router-link
-                                :to="authStore.isAuthenticated ? '/users' : '/login'"
+                                :to="authStore.isAuthenticated ? '/tong-quan-ban-do' : '/login'"
                                 class="cta-solid cta-sm"
                                 @mouseenter="isCursorHover = true"
                                 @mouseleave="isCursorHover = false"

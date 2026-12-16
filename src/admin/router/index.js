@@ -29,7 +29,7 @@ const routes = [
             {
                 path: 'admin',
                 name: 'dashboard',
-                redirect: { name: 'users' },
+                redirect: { name: 'tong-quan-ban-do' },
             },
             {
                 path: 'profile',
@@ -253,7 +253,7 @@ router.beforeEach(async (to) => {
         return { name: 'login', query: { redirect: to.fullPath } };
     }
     if (to.meta.guestOnly && auth.isAuthenticated) {
-        return { path: auth.defaultRoute || '/users', replace: true };
+        return { path: '/tong-quan-ban-do', replace: true };
     }
     if (to.meta.permission && !auth.hasPermission(to.meta.permission)) {
         if (to.name !== 'forbidden') {
