@@ -4,6 +4,12 @@ import AdminLayout from '@/layouts/AdminLayout.vue';
 
 const routes = [
     {
+        path: '/',
+        name: 'portfolio',
+        component: () => import('@/views/guest/PortfolioView.vue'),
+        meta: { title: 'Lâm Huệ Trung — Senior Software Engineer' },
+    },
+    {
         path: '/login',
         name: 'login',
         component: () => import('@/views/auth/LoginView.vue'),
@@ -21,7 +27,7 @@ const routes = [
         meta: { requiresAuth: true },
         children: [
             {
-                path: '',
+                path: 'admin',
                 name: 'dashboard',
                 redirect: { name: 'users' },
             },
@@ -247,7 +253,7 @@ router.beforeEach(async (to) => {
         return { name: 'login', query: { redirect: to.fullPath } };
     }
     if (to.meta.guestOnly && auth.isAuthenticated) {
-        return { path: auth.defaultRoute || '/', replace: true };
+        return { path: auth.defaultRoute || '/users', replace: true };
     }
     if (to.meta.permission && !auth.hasPermission(to.meta.permission)) {
         if (to.name !== 'forbidden') {
