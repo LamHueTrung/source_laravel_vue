@@ -30,7 +30,12 @@
         </div>
 
         <div class="map-control-group">
-            <v-menu v-model="layerMenuOpen" :close-on-content-click="false" location="left top">
+            <v-menu
+                v-model="layerMenuOpen"
+                :close-on-content-click="false"
+                location="left top"
+                content-class="map-layer-menu-content"
+            >
                 <template #activator="{ props: menuProps }">
                     <v-btn
                         v-bind="menuProps"
@@ -41,7 +46,13 @@
                         title="Lớp dữ liệu"
                     />
                 </template>
-                <v-card min-width="240" max-width="280" rounded="lg" elevation="4" class="pa-3">
+                <v-card
+                    min-width="240"
+                    max-width="280"
+                    rounded="lg"
+                    elevation="0"
+                    class="pa-3 map-layer-menu-card"
+                >
                     <div class="text-caption font-weight-bold text-uppercase text-medium-emphasis mb-2">
                         Lớp nền mặc định
                     </div>
@@ -133,5 +144,13 @@ export default {
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
     border: 1px solid rgba(15, 23, 42, 0.08);
     overflow: hidden;
+}
+</style>
+
+<style>
+.map-layer-menu-content > .map-layer-menu-card {
+    background: rgba(255, 255, 255, 0.98) !important;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08) !important;
 }
 </style>

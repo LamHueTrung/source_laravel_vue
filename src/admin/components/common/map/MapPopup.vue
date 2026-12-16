@@ -1,6 +1,6 @@
 <template>
     <div ref="popupEl" class="map-ol-popup">
-        <v-card v-if="data" rounded="lg" elevation="5" width="270" class="map-popup-card">
+        <v-card v-if="data" rounded="lg" elevation="0" width="270" class="map-popup-card">
             <div class="map-popup-header">
                 <span class="text-subtitle-2 font-weight-bold text-truncate">
                     {{ data.title || 'Thông tin đối tượng' }}
@@ -121,6 +121,7 @@ export default {
 .map-popup-card {
     background: rgba(255, 255, 255, 0.98);
     border: 1px solid rgba(15, 23, 42, 0.1);
+    box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.18), 0 2px 8px rgba(15, 23, 42, 0.08) !important;
 }
 
 .map-popup-header {
