@@ -1,70 +1,27 @@
-import VectorTileLayer from 'ol/layer/VectorTile';
-import VectorTileSource from 'ol/source/VectorTile';
-import VectorLayer from 'ol/layer/Vector';
-import VectorSource from 'ol/source/Vector';
-import MVT from 'ol/format/MVT';
-import GeoJSON from 'ol/format/GeoJSON';
-import { transformExtent } from 'ol/proj';
-import { Circle as CircleStyle, Fill, Stroke, Style } from 'ol/style';
-import axios from 'axios';
+import TileLayer from 'ol/layer/Tile';
+import XYZ from 'ol/source/XYZ';
+import { createXYZ } from 'ol/tilegrid';
+import { toLonLat } from 'ol/proj';
+import api from '@/plugins/axios';
 
 export const VINH_LONG_GIS_DATA_LAYERS = [
-    { key: 'vl-planning', label: 'Quy hoạch & Chỉ giới', visible: false },
-    { key: 'vl-roads-bridges', label: 'Đường lộ & Cầu mới', visible: false },
-    { key: 'vl-bridge-loads', label: 'Tải trọng & Tĩnh không cầu', visible: false },
-    { key: 'vl-buildings', label: 'Nhà cửa hiện trạng (z ≥ 14)', visible: false },
-    { key: 'vl-retail-pois', label: 'Tạp hóa & Điểm bán lẻ', visible: false },
+    { key: 'vl-quyhoach-vn', label: 'Quy hoạch chung (QuyHoachVN)', visible: false },
+    { key: 'vl-himawari', label: 'Vệ tinh mây Himawari (Thời tiết)', visible: false },
+    { key: 'vl-buildings', label: 'Nhà cửa hiện trạng', visible: false },
 ];
 
 export const VINH_LONG_GIS_LEGEND_ITEMS = [
-    { key: 'vl-planning', label: 'Quy hoạch & Chỉ giới', type: 'polygon', color: '#D97706', fillColor: 'rgba(245, 158, 11, 0.18)' },
-    { key: 'vl-roads-bridges', label: 'Đường lộ & Cầu mới', type: 'line', color: '#0284C7' },
-    { key: 'vl-bridge-loads', label: 'Tải trọng & Tĩnh không cầu', type: 'point', color: '#EA580C' },
-    { key: 'vl-buildings', label: 'Nhà cửa hiện trạng', type: 'polygon', color: '#475569', fillColor: 'rgba(100, 116, 139, 0.25)' },
-    { key: 'vl-retail-pois', label: 'Tạp hóa & Điểm bán lẻ', type: 'point', color: '#16A34A' },
+    { key: 'vl-quyhoach-vn', label: 'Quy hoạch chung (QuyHoachVN)', type: 'polygon', color: '#9333EA', fillColor: 'rgba(147, 51, 234, 0.3)' },
+    { key: 'vl-himawari', label: 'Vệ tinh mây Himawari', type: 'polygon', color: '#0EA5E9', fillColor: 'rgba(14, 165, 233, 0.25)' },
+    { key: 'vl-buildings', label: 'Nhà cửa hiện trạng', type: 'polygon', color: '#EA580C', fillColor: 'rgba(251, 146, 60, 0.45)' },
 ];
 
-// Cache styles để tránh tạo mới trên từng feature
-const STYLES = {
-    planning: new Style({
-        stroke: new Stroke({ color: '#D97706', width: 1.5 }),
-        fill: new Fill({ color: 'rgba(245, 158, 11, 0.18)' }),
-    }),
-    road: new Style({
-        stroke: new Stroke({ color: '#0284C7', width: 2 }),
-    }),
-    bridge: new Style({
-        image: new CircleStyle({
-            radius: 5,
-            fill: new Fill({ color: '#0369A1' }),
-            stroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
-        }),
-        stroke: new Stroke({ color: '#0369A1', width: 3 }),
-    }),
-    building: new Style({
-        stroke: new Stroke({ color: '#475569', width: 0.75 }),
-        fill: new Fill({ color: 'rgba(100, 116, 139, 0.25)' }),
-    }),
-    bridgeLoad: new Style({
-        image: new CircleStyle({
-            radius: 6,
-            fill: new Fill({ color: '#EA580C' }),
-            stroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
-        }),
-    }),
-    retailPoi: new Style({
-        image: new CircleStyle({
-            radius: 5,
-            fill: new Fill({ color: '#16A34A' }),
-            stroke: new Stroke({ color: '#FFFFFF', width: 1.5 }),
-        }),
-    }),
-};
-
-const MVT_LAYERS_META = {
-    'vl-planning': { slug: 'planning', zIndex: 25, minZoom: 10 },
-    'vl-roads-bridges': { slug: 'roads-bridges', zIndex: 26, minZoom: 10 },
-    'vl-buildings': { slug: 'buildings', zIndex: 24, minZoom: 14 },
+const RASTER_LAYERS_META = {
+    'vl-planning': { slug: 'planning', zIndex: 25, opacity: 0.85 },
+    'vl-roads-bridges': { slug: 'roads-bridges', zIndex: 26, opacity: 0.9 },
+    'vl-buildings': { slug: 'buildings', zIndex: 24, opacity: 0.78 },
+    'vl-bridge-loads': { slug: 'bridge-loads', zIndex: 35, opacity: 0.95 },
+    'vl-retail-pois': { slug: 'retail-pois', zIndex: 34, opacity: 0.95 },
 };
 
 export default {
@@ -76,76 +33,76 @@ export default {
         initVinhLongGisLayers() {
             if (!this._olMap) return;
 
-            const mvtFormat = new MVT();
+            const tileSize = this.mapConfig?.tileSize || [256, 256];
+            const maxZoom = this.mapConfig?.maxZoom || 19;
+            const tileGrid256 = createXYZ({ tileSize, maxZoom });
+
             this._vlLayers = {};
             this._vlSources = {};
-            this._vlGeoJsonFormat = new GeoJSON();
-            this._vlMoveEndTimer = null;
 
-            // 1. Ba lớp Vector Tiles (.pbf) từ PostGIS ST_AsMVT
-            Object.entries(MVT_LAYERS_META).forEach(([key, meta]) => {
-                const source = new VectorTileSource({
-                    format: mvtFormat,
-                    url: `/api/v1/gis-vinh-long/tiles/${meta.slug}/{z}/{x}/{y}.pbf`,
-                    maxZoom: 20,
+            // Cả 5 lớp sử dụng Raster Tile PNG 256x256 để hiển thị rõ ở mọi mức zoom
+            Object.entries(RASTER_LAYERS_META).forEach(([key, meta]) => {
+                const source = new XYZ({
+                    url: `/api/v1/gis-vinh-long/tiles/${meta.slug}/{z}/{x}/{y}.png`,
+                    tileGrid: tileGrid256,
+                    crossOrigin: 'anonymous',
                 });
 
-                const layer = new VectorTileLayer({
+                const layer = new TileLayer({
+                    className: `ol-layer-${meta.slug}`,
                     source,
                     visible: false,
+                    opacity: meta.opacity,
                     zIndex: meta.zIndex,
-                    minZoom: meta.minZoom,
-                    declutter: true,
-                    style: (feature) => {
-                        if (key === 'vl-planning') return STYLES.planning;
-                        if (key === 'vl-buildings') return STYLES.building;
-                        return feature.get('feature_type') === 'bridge' ? STYLES.bridge : STYLES.road;
-                    },
                 });
                 layer.set('gisLayerKey', key);
+                layer.set('gisLayerSlug', meta.slug);
+
+                if (typeof this.attachProvinceClipToLayer === 'function') {
+                    this.attachProvinceClipToLayer(layer);
+                }
+
                 this._olMap.addLayer(layer);
                 this._vlLayers[key] = layer;
                 this._vlSources[key] = source;
             });
 
-            // 2. Hai lớp GeoJSON theo bbox (Tải trọng cầu & Tạp hóa)
-            const bridgeLoadsSource = new VectorSource();
-            const bridgeLoadsLayer = new VectorLayer({
-                source: bridgeLoadsSource,
-                visible: false,
-                zIndex: 35,
-                style: STYLES.bridgeLoad,
+            // Thêm 2 lớp Raster Tile từ quyhoachvietnam.com.vn (Quy hoạch chung & Vệ tinh mây Himawari)
+            const qhVnSource = new XYZ({
+                url: '/api/v1/gis-vinh-long/quyhoach-vn/{z}/{x}/{y}.png',
+                tileGrid: tileGrid256,
+                crossOrigin: 'anonymous',
             });
-            bridgeLoadsLayer.set('gisLayerKey', 'vl-bridge-loads');
-            this._olMap.addLayer(bridgeLoadsLayer);
-            this._vlLayers['vl-bridge-loads'] = bridgeLoadsLayer;
-            this._vlSources['vl-bridge-loads'] = bridgeLoadsSource;
-
-            const retailSource = new VectorSource();
-            const retailLayer = new VectorLayer({
-                source: retailSource,
+            const qhVnLayer = new TileLayer({
+                className: 'ol-layer-quyhoach-vn',
+                source: qhVnSource,
                 visible: false,
-                zIndex: 34,
-                style: STYLES.retailPoi,
+                opacity: 0.78,
+                zIndex: 23,
             });
-            retailLayer.set('gisLayerKey', 'vl-retail-pois');
-            this._olMap.addLayer(retailLayer);
-            this._vlLayers['vl-retail-pois'] = retailLayer;
-            this._vlSources['vl-retail-pois'] = retailSource;
+            qhVnLayer.set('gisLayerKey', 'vl-quyhoach-vn');
+            this._olMap.addLayer(qhVnLayer);
+            this._vlLayers['vl-quyhoach-vn'] = qhVnLayer;
+            this._vlSources['vl-quyhoach-vn'] = qhVnSource;
 
-            // Tự động tải lại lớp GeoJSON đang bật khi người dùng kéo/zoom bản đồ
-            this._vlOnMoveEnd = () => {
-                if (this._vlMoveEndTimer) clearTimeout(this._vlMoveEndTimer);
-                this._vlMoveEndTimer = setTimeout(() => {
-                    if (this._vlLayers['vl-bridge-loads']?.getVisible()) {
-                        this._loadVinhLongGeoJson('vl-bridge-loads', '/api/v1/gis-vinh-long/bridge-loads');
-                    }
-                    if (this._vlLayers['vl-retail-pois']?.getVisible()) {
-                        this._loadVinhLongGeoJson('vl-retail-pois', '/api/v1/gis-vinh-long/retail-pois');
-                    }
-                }, 350);
-            };
-            this._olMap.on('moveend', this._vlOnMoveEnd);
+            const himawariSource = new XYZ({
+                url: '/api/v1/gis-vinh-long/himawari/{z}/{x}/{y}.jpg',
+                tileGrid: createXYZ({ tileSize, maxZoom: 7 }),
+                crossOrigin: 'anonymous',
+            });
+            const himawariLayer = new TileLayer({
+                className: 'ol-layer-himawari',
+                source: himawariSource,
+                visible: false,
+                opacity: 0.65,
+                zIndex: 22,
+            });
+            himawariLayer.set('gisLayerKey', 'vl-himawari');
+            this._olMap.addLayer(himawariLayer);
+            this._vlLayers['vl-himawari'] = himawariLayer;
+            this._vlSources['vl-himawari'] = himawariSource;
+
+            this._attachVinhLongGisClickListener();
         },
 
         toggleVinhLongGisLayer(key, visible) {
@@ -154,49 +111,65 @@ export default {
             }
 
             this._vlLayers[key].setVisible(visible);
-
-            if (visible && key === 'vl-bridge-loads') {
-                this._loadVinhLongGeoJson('vl-bridge-loads', '/api/v1/gis-vinh-long/bridge-loads');
-            } else if (visible && key === 'vl-retail-pois') {
-                this._loadVinhLongGeoJson('vl-retail-pois', '/api/v1/gis-vinh-long/retail-pois');
-            }
-
             return true;
         },
 
-        async _loadVinhLongGeoJson(key, endpoint) {
-            if (!this._olMap || !this._vlSources?.[key]) return;
-            const view = this._olMap.getView();
-            const size = this._olMap.getSize();
-            if (!view || !size) return;
+        _attachVinhLongGisClickListener() {
+            if (!this._olMap) return;
 
-            const extent3857 = view.calculateExtent(size);
-            const [minLng, minLat, maxLng, maxLat] = transformExtent(extent3857, 'EPSG:3857', 'EPSG:4326');
-            const bbox = `${minLng.toFixed(5)},${minLat.toFixed(5)},${maxLng.toFixed(5)},${maxLat.toFixed(5)}`;
+            this._onVinhLongGisClick = async (evt) => {
+                if (!this._vlLayers) return;
 
-            try {
-                const { data } = await axios.get(endpoint, { params: { bbox, limit: 1000 } });
-                const features = this._vlGeoJsonFormat.readFeatures(data, {
-                    dataProjection: 'EPSG:4326',
-                    featureProjection: 'EPSG:3857',
-                });
-                const source = this._vlSources[key];
-                source.clear(true);
-                source.addFeatures(features);
-            } catch (err) {
-                // Giữ im lặng trên UI khi chưa có dữ liệu hoặc mạng lỗi tạm thời
-                console.warn(`[VinhLongGIS] Không thể tải ${key}:`, err?.message || err);
-            }
+                const activeSlugs = Object.entries(this._vlLayers)
+                    .filter(([, layer]) => layer && layer.getVisible())
+                    .map(([, layer]) => layer.get('gisLayerSlug'))
+                    .filter(Boolean);
+
+                if (activeSlugs.length === 0) return;
+
+                const lonLat = toLonLat(evt.coordinate);
+                if (!lonLat || lonLat.length < 2) return;
+
+                const [lng, lat] = lonLat;
+                const zoom = Math.round(this._olMap.getView()?.getZoom() || 12);
+
+                try {
+                    const { data } = await api.get('/gis-vinh-long/identify', {
+                        params: {
+                            lat: lat.toFixed(6),
+                            lng: lng.toFixed(6),
+                            zoom,
+                            layers: activeSlugs.join(','),
+                        },
+                    });
+
+                    const item = data?.data;
+                    if (!item) return;
+
+                    this.popupData = {
+                        id: item.id,
+                        title: item.title || 'Đối tượng GIS',
+                        subtitle: item.subtitle || '',
+                        description: item.description || '',
+                        coordText: `${lat.toFixed(5)}, ${lng.toFixed(5)}`,
+                        details: Array.isArray(item.details) ? item.details : [],
+                    };
+
+                    if (this._popupOverlay) {
+                        this._popupOverlay.setPosition(evt.coordinate);
+                    }
+                } catch (err) {
+                    console.warn('[VinhLongGIS] Không thể tra cứu đối tượng:', err?.message || err);
+                }
+            };
+
+            this._olMap.on('singleclick', this._onVinhLongGisClick);
         },
 
         _cleanupVinhLongGisListeners() {
-            if (this._vlMoveEndTimer) {
-                clearTimeout(this._vlMoveEndTimer);
-                this._vlMoveEndTimer = null;
-            }
-            if (this._olMap && this._vlOnMoveEnd) {
-                this._olMap.un('moveend', this._vlOnMoveEnd);
-                this._vlOnMoveEnd = null;
+            if (this._olMap && this._onVinhLongGisClick) {
+                this._olMap.un('singleclick', this._onVinhLongGisClick);
+                this._onVinhLongGisClick = null;
             }
         },
     },

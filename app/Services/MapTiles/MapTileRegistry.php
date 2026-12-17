@@ -16,6 +16,10 @@ class MapTileRegistry
     private array $layerClasses = [
         SongKenhRachTileLayer::class,
         VungDuaTileLayer::class,
+        VinhLongGisBuildingsTileLayer::class,
+        QuyHoachVnTileLayer::class,
+        HimawariTileLayer::class,
+        SatelliteAiTileLayer::class,
     ];
 
     public function __construct(

@@ -388,7 +388,7 @@ class MapTileCacheManagerService
         $zoomMap = [];
 
         foreach (File::allFiles($dir) as $file) {
-            if (strtolower($file->getExtension()) !== 'png') {
+            if (! in_array(strtolower($file->getExtension()), ['png', 'jpg', 'jpeg'], true)) {
                 continue;
             }
             $tileCount++;

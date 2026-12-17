@@ -17,6 +17,88 @@ class VinhLongGisController extends Controller
         private readonly VinhLongGisQueryService $queryService,
     ) {}
 
+    public function quyHoachVnTile(int $z, int $x, int $y): Response
+    {
+        if ($z < 0 || $z > 20 || $x < 0 || $y < 0) {
+            abort(422, 'Tọa độ tile không hợp lệ.');
+        }
+
+        $png = $this->tileService->getOrFetchQuyHoachVnTile($z, $x, $y);
+        if ($png === null) {
+            return response('', 204);
+        }
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=3600',
+        ]);
+    }
+
+    public function himawariTile(int $z, int $x, int $y): Response
+    {
+        if ($z < 0 || $z > 10 || $x < 0 || $y < 0) {
+            abort(422, 'Tọa độ tile không hợp lệ.');
+        }
+
+        $jpg = $this->tileService->getOrFetchHimawariTile($z, $x, $y);
+        if ($jpg === null) {
+            return response('', 204);
+        }
+
+        return response($jpg, 200, [
+            'Content-Type' => 'image/jpeg',
+            'Cache-Control' => 'public, max-age=600',
+        ]);
+    }
+
+    public function tilePng(string $layer, int $z, int $x, int $y): Response
+    {
+        if (! $this->tileService->supportsLayer($layer)) {
+            abort(404, 'Layer tile không tồn tại.');
+        }
+
+        if ($z < 0 || $z > 22 || $x < 0 || $y < 0) {
+            abort(422, 'Tọa độ tile không hợp lệ.');
+        }
+
+        $png = $this->tileService->getOrRenderPngTile($layer, $z, $x, $y);
+
+        return response($png, 200, [
+            'Content-Type' => 'image/png',
+            'Cache-Control' => 'public, max-age=600',
+        ]);
+    }
+
+    public function identify(Request $request): JsonResponse
+    {
+        $lat = $request->query('lat');
+        $lng = $request->query('lng');
+        if (! is_numeric($lat) || ! is_numeric($lng)) {
+            return response()->json(['data' => null, 'message' => 'Tọa độ lat/lng không hợp lệ.'], 422);
+        }
+
+        $zoom = (int) $request->query('zoom', 14);
+        $rawLayers = trim((string) $request->query('layers', ''));
+        $layers = $rawLayers !== ''
+            ? array_values(array_filter(array_map('trim', explode(',', $rawLayers))))
+            : [];
+
+        $item = $this->queryService->identifyFeature((float) $lat, (float) $lng, $zoom, $layers);
+
+        return response()->json(['data' => $item]);
+    }
+
+    public function clearTileCache(Request $request): JsonResponse
+    {
+        $layer = $request->input('layer');
+        $this->tileService->clearCache(is_string($layer) && $layer !== '' ? $layer : null);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Đã xóa cache tile GIS Vĩnh Long.',
+        ]);
+    }
+
     public function tile(string $layer, int $z, int $x, int $y): Response
     {
         if (! $this->tileService->supportsLayer($layer)) {

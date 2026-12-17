@@ -4,7 +4,23 @@ use App\Http\Controllers\Api\VinhLongGisController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('gis-vinh-long')->group(function (): void {
-    // PostGIS Vector Tiles (.pbf) cho 3 lớp dày đặc: planning, roads-bridges, buildings
+    // Proxy + Cache Raster Tiles từ quyhoachvietnam.com.vn (Quy hoạch chung & Vệ tinh Himawari)
+    Route::get('/quyhoach-vn/{z}/{x}/{y}.png', [VinhLongGisController::class, 'quyHoachVnTile'])
+        ->whereNumber(['z', 'x', 'y']);
+    Route::get('/himawari/{z}/{x}/{y}.jpg', [VinhLongGisController::class, 'himawariTile'])
+        ->whereNumber(['z', 'x', 'y']);
+
+    // Raster Tiles PNG 256x256 cho cả 5 lớp (hiển thị rõ ở mọi mức zoom)
+    Route::get('/tiles/{layer}/{z}/{x}/{y}.png', [VinhLongGisController::class, 'tilePng'])
+        ->whereNumber(['z', 'x', 'y']);
+
+    // Xóa cache tile sau khi nạp ETL mới
+    Route::post('/tiles/clear-cache', [VinhLongGisController::class, 'clearTileCache']);
+
+    // Tra cứu đối tượng khi click bản đồ (Popup)
+    Route::get('/identify', [VinhLongGisController::class, 'identify']);
+
+    // PostGIS Vector Tiles (.pbf) (giữ tương thích ngược)
     Route::get('/tiles/{layer}/{z}/{x}/{y}.pbf', [VinhLongGisController::class, 'tile'])
         ->whereNumber(['z', 'x', 'y']);
 

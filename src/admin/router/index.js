@@ -164,6 +164,12 @@ const routes = [
                 meta: { permission: 'map_tile_cache.view', title: 'Quản lý Cache bản đồ' },
             },
             {
+                path: 'satellite-ai',
+                name: 'satellite-ai',
+                component: () => import('@/views/satellite-ai/index.vue'),
+                meta: { title: 'Nhận diện Vệ tinh AI' },
+            },
+            {
                 path: 'vung-dua',
                 name: 'vung-dua',
                 component: () => import('@/views/vung-dua/index.vue'),

@@ -4,9 +4,10 @@ import layerSongKenhMixin, { SONG_KENH_DATA_LAYERS, SONG_KENH_LEGEND_ITEMS } fro
 import layerVungDuaMixin, { VUNG_DUA_DATA_LAYERS, VUNG_DUA_LEGEND_ITEMS } from './layerVungDua';
 import layerDiaDiemMixin, { DIA_DIEM_DATA_LAYERS, DIA_DIEM_LEGEND_ITEMS } from './layerDiaDiem';
 import layerVinhLongGisMixin, { VINH_LONG_GIS_DATA_LAYERS, VINH_LONG_GIS_LEGEND_ITEMS } from './layerVinhLongGis';
+import layerSatelliteAiMixin, { SATELLITE_AI_DATA_LAYERS, SATELLITE_AI_LEGEND_ITEMS } from './layerSatelliteAi';
 
 export default {
-    mixins: [mapBaseMixin, layerSongKenhMixin, layerVungDuaMixin, layerDiaDiemMixin, layerVinhLongGisMixin],
+    mixins: [mapBaseMixin, layerSongKenhMixin, layerVungDuaMixin, layerDiaDiemMixin, layerVinhLongGisMixin, layerSatelliteAiMixin],
 
     data() {
         return {
@@ -22,7 +23,7 @@ export default {
                 ...VUNG_DUA_DATA_LAYERS.map((item) => ({ ...item })),
                 ...DIA_DIEM_DATA_LAYERS.map((item) => ({ ...item })),
                 ...VINH_LONG_GIS_DATA_LAYERS.map((item) => ({ ...item })),
-                { key: 'interactive-objects', label: 'Đối tượng tổng quan', visible: true },
+                ...SATELLITE_AI_DATA_LAYERS.map((item) => ({ ...item })),
             ],
             legendItems: [
                 { key: 'province', label: 'Ranh giới tỉnh Vĩnh Long', type: 'polygon', color: '#DC2626', fillColor: 'transparent' },
@@ -31,6 +32,7 @@ export default {
                 ...VUNG_DUA_LEGEND_ITEMS.map((item) => ({ ...item })),
                 ...DIA_DIEM_LEGEND_ITEMS.map((item) => ({ ...item })),
                 ...VINH_LONG_GIS_LEGEND_ITEMS.map((item) => ({ ...item })),
+                ...SATELLITE_AI_LEGEND_ITEMS.map((item) => ({ ...item })),
                 { key: 'point', label: 'Điểm tọa độ (Marker)', type: 'point', color: '#DC2626' },
                 { key: 'line', label: 'Tuyến đường / Kênh (Polyline)', type: 'line', color: '#2563EB' },
                 { key: 'polygon', label: 'Vùng chuyên đề (Polygon)', type: 'polygon', color: '#7C3AED', fillColor: 'rgba(124, 58, 237, 0.18)' },
@@ -70,16 +72,18 @@ export default {
         initOverviewMap() {
             this.initBaseMap({
                 province: 'Vĩnh Long',
-                defaultCenter: [105.9722, 10.2537],
-                defaultZoom: 10.5,
+                defaultCenter: [106.195, 9.812],
+                defaultZoom: 12.5,
                 tileSize: [256, 256],
                 showAdminFilter: true,
+                defaultAdminName: 'Tiểu Cần',
             });
 
             this.initSongKenhLayers();
             this.initVungDuaLayers();
             this.initDiaDiemLayers();
             this.initVinhLongGisLayers();
+            this.initSatelliteAiLayers();
             this.addInteractiveFeatures(this.overviewObjects);
         },
 
@@ -105,6 +109,8 @@ export default {
                 }
                 return;
             } else if (this.toggleVinhLongGisLayer(key, visible)) {
+                return;
+            } else if (this.toggleSatelliteAiLayer(key, visible)) {
                 return;
             } else if (key === 'interactive-objects' && this._featureLayer) {
                 this._featureLayer.setVisible(visible);

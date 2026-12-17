@@ -452,6 +452,14 @@ export default {
                 index = end;
                 if (index < children.length) {
                     requestAnimationFrame(processBatch);
+                } else if (!this.selectedAdminCode && this.mapConfig?.defaultAdminName) {
+                    const kw = String(this.mapConfig.defaultAdminName).toLowerCase();
+                    const matched = this.adminUnits.find((u) =>
+                        String(u.ProvinceName || '').toLowerCase().includes(kw)
+                    );
+                    if (matched) {
+                        this.handleAdminFilterChange(matched.ProvinceCode);
+                    }
                 }
             };
 
