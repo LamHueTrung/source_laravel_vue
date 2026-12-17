@@ -32,6 +32,12 @@ const routes = [
                 redirect: { name: 'tong-quan-ban-do' },
             },
             {
+                path: 'geo-workbench',
+                name: 'geo-workbench',
+                component: () => import('@/views/geo-workbench/GeoWorkbenchView.vue'),
+                meta: { title: 'FastSAM-OBIA GeoWorkbench' },
+            },
+            {
                 path: 'profile',
                 name: 'profile',
                 component: () => import('@/views/system/ProfileView.vue'),
